@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import { StoriesImmersiveClient } from "@/components/immersive/StoriesImmersiveClient";
+import { Container } from "@/components/ui/Container";
+import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { UNKNOWN_GOA_THEMES } from "@/lib/heritage-data";
+
+export const metadata: Metadata = {
+  title: "Curated Stories & Immersive Essays",
+  description:
+    "Audio storytelling with transcripts, before-and-after architectural comparisons, and narratives exploring lesser-known Goan heritage.",
+};
+
+export default function StoriesPage() {
+  return (
+    <div className="bg-ivory py-16">
+      <Container className="flex flex-col gap-16">
+        <SectionHeader
+          eyebrow="Phase 6 • Immersive Storytelling"
+          title="Curated Heritage Narratives & Comparisons"
+          description="Audio essays, before-and-after transformation plates, and thematic dossiers connecting ecological engineering, domestic craft, village traditions, and maritime corridors."
+        />
+
+        <StoriesImmersiveClient />
+
+        <section className="flex flex-col gap-8 border-t border-hairline pt-14">
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-terracotta">
+              Discover the Unknown Goa
+            </span>
+            <h2 className="font-serif text-3xl font-semibold text-ink">
+              Regional &amp; Living Heritage Themes
+            </h2>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-2">
+            {UNKNOWN_GOA_THEMES.map((story) => (
+              <article
+                key={story.slug}
+                className="flex flex-col justify-between gap-5 border border-hairline bg-paper p-8"
+              >
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-terracotta">
+                      {story.eyebrow}
+                    </span>
+                    <EvidenceBadge status={story.status} />
+                  </div>
+                  <h3 className="font-serif text-3xl font-semibold text-ink">{story.title}</h3>
+                  <p className="font-mono text-xs text-forest">{story.regionFocus}</p>
+                  <p className="text-base leading-relaxed text-ink-muted">{story.summary}</p>
+                </div>
+
+                <div className="border-t border-hairline pt-4">
+                  <p className="text-sm leading-relaxed text-ink">
+                    <strong className="font-mono text-xs uppercase tracking-wider text-forest">
+                      Historical Significance:{" "}
+                    </strong>
+                    {story.whyItMatters}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </Container>
+    </div>
+  );
+}

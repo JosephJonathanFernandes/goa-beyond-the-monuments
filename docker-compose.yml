@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: goa_monuments_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-goa_heritage}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-goa_heritage_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-goa_monuments}
+    ports:
+      - "5432:5432"
+    volumes:
+      - goa_monuments_pgdata:/var/lib/postgresql/data
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-goa_heritage} -d ${POSTGRES_DB:-goa_monuments}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  goa_monuments_pgdata:

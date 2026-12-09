@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #f6f2e9;
+  --bg-paper: #fbf9f4;
+  --bg-linen: #ede6d6;
+  --color-forest: #1b3b2b;
+  --color-forest-deep: #12281d;
+  --color-terracotta: #a44e36;
+  --color-gold: #b89146;
+  --color-ink: #1c1a17;
+  --color-ink-muted: #57524a;
+  --color-hairline: #dcd3c2;
+}
+
+@theme inline {
+  --color-ivory: var(--bg-ivory);
+  --color-paper: var(--bg-paper);
+  --color-linen: var(--bg-linen);
+  --color-forest: var(--color-forest);
+  --color-forest-deep: var(--color-forest-deep);
+  --color-terracotta: var(--color-terracotta);
+  --color-gold: var(--color-gold);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-hairline: var(--color-hairline);
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: #1b3b2b;
+  color: #fbf9f4;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+
+.editorial-rule {
+  border-color: var(--color-hairline);
+}

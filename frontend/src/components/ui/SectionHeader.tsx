@@ -14,19 +14,28 @@ export function SectionHeader({
   theme = "light",
 }: SectionHeaderProps) {
   const isDark = theme === "dark";
-  const alignClasses = align === "center" ? "mx-auto text-center items-center" : "items-start";
+  const alignClasses =
+    align === "center" ? "mx-auto items-center text-center" : "items-start text-left";
 
   return (
-    <div className={`flex max-w-3xl flex-col gap-3 ${alignClasses}`}>
-      <p
-        className={`font-mono text-xs uppercase tracking-[0.2em] ${
-          isDark ? "text-gold" : "text-terracotta"
-        }`}
+    <div className={`flex max-w-3xl flex-col gap-4 ${alignClasses}`}>
+      <div
+        className={`flex items-center gap-3 ${align === "center" ? "justify-center" : ""}`}
       >
-        {eyebrow}
-      </p>
+        <span
+          className={`h-px w-8 ${isDark ? "bg-gold/60" : "bg-terracotta/60"}`}
+          aria-hidden="true"
+        />
+        <p
+          className={`font-mono text-[10px] uppercase tracking-[0.24em] ${
+            isDark ? "text-gold" : "text-terracotta"
+          }`}
+        >
+          {eyebrow}
+        </p>
+      </div>
       <h2
-        className={`font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem] ${
+        className={`balance font-serif text-[clamp(2rem,3.4vw,2.85rem)] font-medium leading-[1.02] tracking-tight ${
           isDark ? "text-paper" : "text-ink"
         }`}
       >
@@ -34,8 +43,8 @@ export function SectionHeader({
       </h2>
       {description ? (
         <p
-          className={`text-base leading-relaxed sm:text-lg ${
-            isDark ? "text-ivory/80" : "text-ink-muted"
+          className={`pretty max-w-2xl text-[15px] leading-relaxed sm:text-base ${
+            isDark ? "text-shell/70" : "text-ink-muted"
           }`}
         >
           {description}

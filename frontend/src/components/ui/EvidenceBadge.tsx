@@ -6,26 +6,26 @@ const STATUS_CONFIG: Record<
 > = {
   verified: {
     label: "Verified Baseline",
-    className: "border-forest/25 bg-forest/8 text-forest",
+    className: "border-forest/25 bg-forest/[0.07] text-forest",
     dotClass: "bg-forest",
   },
   scholarly_interpretation: {
     label: "Scholarly Interpretation",
-    className: "border-gold/40 bg-gold/12 text-ink",
+    className: "border-gold/45 bg-gold/[0.12] text-ink",
     dotClass: "bg-gold",
   },
   oral_tradition: {
     label: "Oral Tradition",
-    className: "border-terracotta/35 bg-terracotta/10 text-terracotta",
+    className: "border-terracotta/40 bg-terracotta/[0.09] text-terracotta",
     dotClass: "bg-terracotta",
   },
   evidence_gap: {
     label: "Evidence Gap",
-    className: "border-ink-muted/35 bg-linen text-ink-muted",
+    className: "border-ink-muted/30 bg-linen text-ink-muted",
     dotClass: "bg-ink-muted",
   },
   placeholder_pending: {
-    label: "Phase 2 Citation Pending",
+    label: "Citation Pending",
     className: "border-hairline bg-paper text-ink-muted",
     dotClass: "bg-gold",
   },
@@ -41,9 +41,12 @@ export function EvidenceBadge({ status, customLabel }: EvidenceBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-sm border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] ${config.className}`}
+      className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-[0.3rem] font-mono text-[9px] uppercase tracking-[0.12em] ${config.className}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${config.dotClass}`} aria-hidden="true" />
+      <span
+        className={`h-1.5 w-1.5 rounded-full ring-2 ring-current/10 ${config.dotClass}`}
+        aria-hidden="true"
+      />
       {customLabel ?? config.label}
     </span>
   );

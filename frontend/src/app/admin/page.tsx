@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Editorial CMS & Review",
   description:
     "Human-in-the-loop editorial verification queue, monument draft intake, and source attribution management.",
+  alternates: { canonical: "/admin" },
 };
 
 export default function AdminCmsPage() {

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { PageMasthead } from "@/components/ui/PageMasthead";
 
 export const metadata: Metadata = {
   title: "About & Methodology",
   description:
     "Project philosophy, research integrity standards, editorial verification workflow, and phased roadmap for GOA: BEYOND THE MONUMENTS.",
+  alternates: { canonical: "/about" },
 };
 
 const DESIGN_PRINCIPLES = [
@@ -43,15 +44,17 @@ const WORKFLOW_STATES = [
 
 export default function AboutPage() {
   return (
-    <div className="bg-ivory py-16">
-      <Container className="flex flex-col gap-14">
-        <SectionHeader
-          eyebrow="Project Philosophy & Governance"
-          title="About GOA: BEYOND THE MONUMENTS"
-          description="Built to encourage curiosity, critical thinking, cultural appreciation, and long-term heritage preservation across Goa."
-        />
-
-        <section className="grid gap-8 lg:grid-cols-12">
+    <div>
+      <PageMasthead
+        index="X"
+        eyebrow="The colophon · Method & governance"
+        title="About GOA: BEYOND THE MONUMENTS"
+        description="Built to encourage curiosity, critical thinking, cultural appreciation, and long-term heritage preservation across Goa — without inventing the parts we cannot verify."
+        meta={["07 core principles", "Human editorial sign-off", "Open knowledge gaps"]}
+      />
+      <div className="bg-ivory py-14">
+        <Container className="flex flex-col gap-14">
+          <section className="grid gap-8 lg:grid-cols-12">
           <div className="border border-hairline bg-paper p-8 lg:col-span-6">
             <h2 className="font-serif text-2xl font-semibold text-ink">
               Seven Core Principles
@@ -90,6 +93,7 @@ export default function AboutPage() {
           </div>
         </section>
       </Container>
+      </div>
     </div>
   );
 }

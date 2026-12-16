@@ -3,12 +3,13 @@ import { PerspectiveExplorerClient } from "@/components/perspectives/Perspective
 import { RelationshipGraphClient } from "@/components/perspectives/RelationshipGraphClient";
 import { Container } from "@/components/ui/Container";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { PageMasthead } from "@/components/ui/PageMasthead";
 
 export const metadata: Metadata = {
   title: "Historical Perspectives",
   description:
     "Explore established historical facts, competing scholarly interpretations, oral traditions, documented gaps, and monument relationships across Goan history.",
+  alternates: { canonical: "/perspectives" },
 };
 
 const METHODOLOGY_STEPS = [
@@ -36,15 +37,17 @@ const METHODOLOGY_STEPS = [
 
 export default function PerspectivesPage() {
   return (
-    <div className="bg-ivory py-16">
-      <Container className="flex flex-col gap-16">
-        <SectionHeader
-          eyebrow="Phase 4 • Historical Perspective Explorer"
-          title="Every Monument Has More Than One Story"
-          description="Select a historical subject to separate established baseline facts from scholarly interpretations, oral traditions, and explicit gaps—and inspect the sources behind every claim."
-        />
-
-        <PerspectiveExplorerClient />
+    <div>
+      <PageMasthead
+        index="VII"
+        eyebrow="The debate table · Multiple histories"
+        title="Every Monument Has More Than One Story"
+        description="Select a historical subject to separate established baseline facts from scholarly interpretations, oral traditions, and explicit gaps — and inspect the sources behind every claim."
+        meta={["Fact / interpretation / memory", "Named attribution", "Open gaps published"]}
+      />
+      <div className="bg-ivory py-14">
+        <Container className="flex flex-col gap-16">
+          <PerspectiveExplorerClient />
 
         <div className="border-t border-hairline pt-14">
           <RelationshipGraphClient />
@@ -70,6 +73,7 @@ export default function PerspectivesPage() {
           </div>
         </section>
       </Container>
+      </div>
     </div>
   );
 }

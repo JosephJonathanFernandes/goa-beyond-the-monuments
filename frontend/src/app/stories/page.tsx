@@ -2,26 +2,29 @@ import type { Metadata } from "next";
 import { StoriesImmersiveClient } from "@/components/immersive/StoriesImmersiveClient";
 import { Container } from "@/components/ui/Container";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { PageMasthead } from "@/components/ui/PageMasthead";
 import { UNKNOWN_GOA_THEMES } from "@/lib/heritage-data";
 
 export const metadata: Metadata = {
   title: "Curated Stories & Immersive Essays",
   description:
     "Audio storytelling with transcripts, before-and-after architectural comparisons, and narratives exploring lesser-known Goan heritage.",
+  alternates: { canonical: "/stories" },
 };
 
 export default function StoriesPage() {
   return (
-    <div className="bg-ivory py-16">
-      <Container className="flex flex-col gap-16">
-        <SectionHeader
-          eyebrow="Phase 6 • Immersive Storytelling"
-          title="Curated Heritage Narratives & Comparisons"
-          description="Audio essays, before-and-after transformation plates, and thematic dossiers connecting ecological engineering, domestic craft, village traditions, and maritime corridors."
-        />
-
-        <StoriesImmersiveClient />
+    <div>
+      <PageMasthead
+        index="VI"
+        eyebrow="The listening room · Immersive essays"
+        title="Curated Heritage Narratives & Comparisons"
+        description="Audio essays, before-and-after transformation plates, and thematic dossiers connecting ecological engineering, domestic craft, village traditions, and maritime corridors."
+        meta={["Audio + transcript", "Transformation plates", "Living heritage"]}
+      />
+      <div className="bg-ivory py-14">
+        <Container className="flex flex-col gap-16">
+          <StoriesImmersiveClient />
 
         <section className="flex flex-col gap-8 border-t border-hairline pt-14">
           <div className="flex flex-col gap-2">
@@ -64,6 +67,7 @@ export default function StoriesPage() {
           </div>
         </section>
       </Container>
+      </div>
     </div>
   );
 }

@@ -1,26 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #f6f2e9;
-  --bg-paper: #fbf9f4;
-  --bg-linen: #ede6d6;
-  --color-forest: #1b3b2b;
-  --color-forest-deep: #12281d;
-  --color-terracotta: #a44e36;
-  --color-gold: #b89146;
-  --color-ink: #1c1a17;
-  --color-ink-muted: #57524a;
-  --color-hairline: #dcd3c2;
+  --bg-ivory: #f3eee2;
+  --bg-paper: #fbf8f1;
+  --bg-linen: #e8dfcd;
+
+  --color-forest: #173a2b;
+  --color-forest-deep: #0a1f17;
+  --color-forest-void: #05120c;
+  --color-terracotta: #a8422a;
+  --color-vermilion: #c6502f;
+  --color-gold: #c39a54;
+  --color-brass: #d9b979;
+  --color-jade: #2f6b52;
+  --color-ink: #181510;
+  --color-ink-muted: #5b5549;
+  --color-hairline: #d6cbb7;
+  --color-shell: #f7f1e4;
 }
 
 @theme inline {
   --color-ivory: var(--bg-ivory);
   --color-paper: var(--bg-paper);
   --color-linen: var(--bg-linen);
+  --color-shell: var(--color-shell);
   --color-forest: var(--color-forest);
   --color-forest-deep: var(--color-forest-deep);
+  --color-forest-void: var(--color-forest-void);
   --color-terracotta: var(--color-terracotta);
+  --color-vermilion: var(--color-vermilion);
   --color-gold: var(--color-gold);
+  --color-brass: var(--color-brass);
+  --color-jade: var(--color-jade);
   --color-ink: var(--color-ink);
   --color-ink-muted: var(--color-ink-muted);
   --color-hairline: var(--color-hairline);
@@ -30,13 +41,25 @@
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
+* {
+  border-color: var(--color-hairline);
+}
+
 html {
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
 
@@ -46,18 +69,475 @@ body {
   font-family: var(--font-sans);
   line-height: 1.65;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Fine paper grain, layered over the whole document without intercepting input. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
 }
 
 ::selection {
-  background-color: #1b3b2b;
-  color: #fbf9f4;
+  background-color: var(--color-terracotta);
+  color: var(--color-paper);
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Editorial type helpers                                              */
+/* ------------------------------------------------------------------ */
+
+.font-display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.balance {
+  text-wrap: balance;
+}
+
+.pretty {
+  text-wrap: pretty;
+}
+
+.drop-cap::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-size: 4.6rem;
+  line-height: 0.78;
+  padding: 0.42rem 0.6rem 0 0;
+  color: var(--color-terracotta);
+}
+
+.hairline-grid {
+  background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-hairline) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-hairline) 55%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 46px 46px;
+}
+
+.azulejo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23c39a54' stroke-opacity='0.28' stroke-width='0.9'%3E%3Cpath d='M30 4c5 8 14 13 24 13-9 5-14 15-14 26-6-7-15-9-24-6 7-7 9-16 6-25 5 3 9 3 14-1z'/%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3Cpath d='M0 30h8M52 30h8M30 0v8M30 52v8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 60px 60px;
+}
+
+.arch-rule {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-hairline) 0,
+    var(--color-hairline) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Movement                                                            */
+/* ------------------------------------------------------------------ */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes marquee-track {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(14px, -8px, 0);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes dash-drift {
+  to {
+    stroke-dashoffset: -240;
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade {
+  animation: fade-in 1.4s ease both;
+}
+
+.animate-drift {
+  animation: drift 14s ease-in-out infinite;
+}
+
+.animate-breathe {
+  animation: breathe 9s ease-in-out infinite;
+}
+
+.marquee-track {
+  animation: marquee-track 38s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .animate-drift,
+  .animate-breathe {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Surfaces                                                            */
+/* ------------------------------------------------------------------ */
+
+.surface-paper {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--color-hairline);
+}
+
+.surface-plate {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 40%),
+    var(--bg-paper);
+  border: 1px solid var(--color-hairline);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.65) inset,
+    0 24px 60px -44px rgba(10, 31, 23, 0.55);
+}
+
+.surface-dark {
+  background-color: var(--color-forest-deep);
+  color: var(--color-shell);
+}
+
+.lift {
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 32px 60px -42px rgba(10, 31, 23, 0.6);
+}
+
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-underline:hover::after {
+  transform: scaleX(1);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--color-gold);
+  background: var(--color-gold);
+  color: var(--color-forest-void);
+  padding: 0.9rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.btn-primary:hover {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+  transform: translateY(-2px);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--color-paper) 28%, transparent);
+  color: var(--color-paper);
+  padding: 0.9rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease,
+    background 0.3s ease;
+}
+
+.btn-ghost:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+}
+
+.btn-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--color-forest);
+  background: var(--color-forest);
+  color: var(--color-paper);
+  padding: 0.9rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.btn-dark:hover {
+  background: var(--color-forest-deep);
+  border-color: var(--color-forest-deep);
+  transform: translateY(-2px);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Gentle custom scrollbar for the long archive pages. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-ivory);
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-forest) 45%, var(--bg-linen));
+  border: 3px solid var(--bg-ivory);
+  border-radius: 999px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ornamental frame corners                                            */
+/* ------------------------------------------------------------------ */
+
+.plate-frame {
+  position: relative;
+}
+
+.plate-frame::before,
+.plate-frame::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--color-gold);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.plate-frame::before {
+  top: 8px;
+  left: 8px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.plate-frame::after {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+/* ------------------------------------------------------------------ */
+/* Print � the dossier as a document, not a screen                     */
+/* ------------------------------------------------------------------ */
+
+/* Keyboard focus is always visible, in the archive's own brass-and-laterite. */
 :focus-visible {
   outline: 2px solid var(--color-terracotta);
   outline-offset: 2px;
 }
 
-.editorial-rule {
-  border-color: var(--color-hairline);
+/* Anchored sections clear the sticky header. */
+section[id],
+div[id],
+article[id] {
+  scroll-margin-top: 7rem;
+}
+
+@media print {
+  @page {
+    margin: 1.4cm 1.2cm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  /* Remove screen-only chrome: grain, navigation, palette, actions,
+     the reader rail, and the private-notes editor. */
+  body::after,
+  header,
+  footer,
+  nav,
+  aside,
+  textarea,
+  [role="dialog"],
+  .print\:hidden {
+    display: none !important;
+  }
+
+  main {
+    display: block !important;
+  }
+
+  /* Flatten the dark hero and plates so they stay legible in ink. */
+  *,
+  *::before,
+  *::after {
+    background: transparent !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  section,
+  article,
+  .surface-plate,
+  .border,
+  [class*="border-"] {
+    border-color: #c9c3b6 !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    color: #000000 !important;
+  }
+
+  article,
+  figure,
+  li {
+    break-inside: avoid;
+  }
+
+  img,
+  svg {
+    max-width: 100% !important;
+  }
+
+  /* Reveal destinations of links as footnotes-style annotations. */
+  a[href^="http"]::after,
+  a[href^="/"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.72em;
+    color: #555555 !important;
+    word-break: break-all;
+  }
+
+  /* Keep the dossier title tight to its metadata. */
+  .eyebrow {
+    color: #6a4a2a !important;
+  }
 }

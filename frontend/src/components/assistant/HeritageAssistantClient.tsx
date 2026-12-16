@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   BookOpen,
+  Check,
   ChevronDown,
   ChevronUp,
+  Copy,
+  Download,
   Send,
   ShieldAlert,
   Sparkles,
+  Trash2,
 } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import {
   ApiAssistantResponse,
@@ -19,8 +22,10 @@ import {
   fetchAssistantStatus,
   queryHeritageAssistant,
 } from "@/lib/api";
+import { copyText, downloadTextFile } from "@/lib/clipboard";
 import {
   BASELINE_MONUMENTS,
+  CURATED_CLAIMS,
   SAMPLE_ASSISTANT_QUESTIONS,
 } from "@/lib/heritage-data";
 import { runOfflineCuratedRag } from "@/lib/local-rag";
@@ -30,6 +35,59 @@ interface Exchange {
   question: string;
   monumentName: string | null;
   response: ApiAssistantResponse;
+}
+
+const TRANSCRIPT_KEY = "goa-atlas:assistant-transcript:v1";
+const MAX_STORED_EXCHANGES = 20;
+
+/** Resolve a statement's claim to its dossier evidence section, when known. */
+function claimHref(stmt: ApiGroundedStatement): string | null {
+  const slug =
+    stmt.monument_slug ??
+    (stmt.claim_identifier
+      ? CURATED_CLAIMS.find((c) => c.claimIdentifier === stmt.claim_identifier)?.monumentSlug
+      : undefined);
+  return slug ? `/monuments/${slug}#evidence` : null;
+}
+
+function transcriptMarkdown(exchanges: Exchange[]): string {
+  const lines = ["# Heritage Assistant transcript", ""];
+  for (const ex of exchanges) {
+    lines.push(`## ${ex.question}`, "");
+    if (ex.monumentName) lines.push(`Context: ${ex.monumentName}`, "");
+    lines.push(ex.response.answer, "");
+    const groups: Array<[string, ApiGroundedStatement[]]> = [
+      ["Established facts", ex.response.established_facts],
+      ["Scholarly interpretations", ex.response.scholarly_interpretations],
+      ["Oral traditions", ex.response.oral_traditions],
+      ["Knowledge gaps", ex.response.knowledge_gaps],
+    ];
+    for (const [title, statements] of groups) {
+      if (statements.length === 0) continue;
+      lines.push(`### ${title}`, "");
+      for (const stmt of statements) {
+        const refs = [
+          stmt.claim_identifier,
+          stmt.source_codes.length ? `Sources: ${stmt.source_codes.join(", ")}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        lines.push(`- ${stmt.text}${refs ? ` (${refs})` : ""}`);
+      }
+      lines.push("");
+    }
+    if (ex.response.citations.length > 0) {
+      lines.push("### Cited sources", "");
+      for (const src of ex.response.citations) {
+        lines.push(
+          `- ${src.source_code} — ${src.author_or_institution}. ${src.title}${src.publication_date ? ` (${src.publication_date})` : ""}`
+        );
+      }
+      lines.push("");
+    }
+  }
+  lines.push("Exported from GOA: BEYOND THE MONUMENTS — Evidence before eloquence.");
+  return `${lines.join("\n")}\n`;
 }
 
 function StatementGroup({
@@ -59,11 +117,38 @@ function StatementGroup({
           >
             <p className="text-ink">{stmt.text}</p>
             {stmt.claim_identifier || stmt.source_codes.length > 0 ? (
-              <p className="mt-1 font-mono text-[11px] text-forest">
-                {stmt.claim_identifier ? `${stmt.claim_identifier} • ` : ""}
-                {stmt.source_codes.length > 0
-                  ? `Sources: ${stmt.source_codes.join(", ")}`
-                  : ""}
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-forest">
+                {stmt.claim_identifier ? (
+                  (() => {
+                    const href = claimHref(stmt);
+                    return href ? (
+                      <Link
+                        href={href}
+                        className="font-semibold underline decoration-forest/40 underline-offset-2 hover:text-terracotta"
+                      >
+                        {stmt.claim_identifier}
+                      </Link>
+                    ) : (
+                      <span>{stmt.claim_identifier} • </span>
+                    );
+                  })()
+                ) : null}
+                {stmt.source_codes.length > 0 ? (
+                  <span className="inline-flex flex-wrap items-center gap-1">
+                    <span className="text-ink-muted">Sources:</span>
+                    {stmt.source_codes.map((code, codeIndex) => (
+                      <span key={code}>
+                        <Link
+                          href={`/sources#src-${code}`}
+                          className="underline decoration-forest/40 underline-offset-2 hover:text-terracotta"
+                        >
+                          {code}
+                        </Link>
+                        {codeIndex < stmt.source_codes.length - 1 ? ", " : ""}
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
               </p>
             ) : null}
           </li>
@@ -74,19 +159,53 @@ function StatementGroup({
 }
 
 export function HeritageAssistantClient() {
-  const searchParams = useSearchParams();
-  const initialMonument = searchParams.get("monument");
+  const autoAskedRef = useRef<string | null>(null);
 
-  const [selectedSlug, setSelectedSlug] = useState<string>(() =>
-    BASELINE_MONUMENTS.some((m) => m.slug === initialMonument)
-      ? (initialMonument as string)
-      : ""
-  );
+  const [selectedSlug, setSelectedSlug] = useState<string>("");
   const [question, setQuestion] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [backendStatus, setBackendStatus] = useState<ApiAssistantStatus | null>(null);
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [openChunksId, setOpenChunksId] = useState<string | null>(null);
+  const [transcriptReady, setTranscriptReady] = useState(false);
+  const [transcriptAction, setTranscriptAction] = useState<"copy" | "download" | null>(null);
+  const [confirmClearTranscript, setConfirmClearTranscript] = useState(false);
+
+  // Restore this device's earlier conversation after mount (keeps the page
+  // statically prerendered; nothing is sent anywhere).
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(TRANSCRIPT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Exchange[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore of on-device state after mount.
+          setExchanges(parsed.slice(0, MAX_STORED_EXCHANGES));
+        }
+      }
+    } catch {
+      // Corrupt or unavailable storage: start fresh.
+    }
+    setTranscriptReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!transcriptReady) return;
+    try {
+      window.localStorage.setItem(
+        TRANSCRIPT_KEY,
+        JSON.stringify(exchanges.slice(0, MAX_STORED_EXCHANGES))
+      );
+    } catch {
+      // Storage full/unavailable: conversation still works in-memory.
+    }
+  }, [exchanges, transcriptReady]);
+
+  useEffect(() => {
+    if (!transcriptAction) return;
+    const timer = window.setTimeout(() => setTranscriptAction(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [transcriptAction]);
 
   useEffect(() => {
     let cancelled = false;
@@ -120,23 +239,26 @@ export function HeritageAssistantClient() {
       ]
     : [...SAMPLE_ASSISTANT_QUESTIONS];
 
-  async function askQuestion(rawQuestion: string) {
+  async function askQuestion(rawQuestion: string, slugOverride?: string) {
     const trimmed = rawQuestion.trim();
     if (trimmed.length < 3 || isLoading) return;
+
+    const slug = slugOverride ?? selectedSlug;
+    const monument = BASELINE_MONUMENTS.find((m) => m.slug === slug) ?? null;
 
     setIsLoading(true);
     let response: ApiAssistantResponse;
     try {
-      response = await queryHeritageAssistant(trimmed, selectedSlug || undefined);
+      response = await queryHeritageAssistant(trimmed, slug || undefined);
     } catch {
-      response = runOfflineCuratedRag(trimmed, selectedSlug || undefined);
+      response = runOfflineCuratedRag(trimmed, slug || undefined);
     }
 
     setExchanges((prev) => [
       {
         id: `${Date.now()}-${prev.length}`,
         question: trimmed,
-        monumentName: activeMonument?.name ?? null,
+        monumentName: monument?.name ?? null,
         response,
       },
       ...prev,
@@ -149,6 +271,33 @@ export function HeritageAssistantClient() {
     e.preventDefault();
     void askQuestion(question);
   }
+
+  // Deep links from the home page and Atlas index can select a monument and
+  // pre-ask a grounded question. Read the query string after mount so the page
+  // stays fully static and server-rendered.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const monumentParam = params.get("monument");
+    const resolvedSlug =
+      monumentParam && BASELINE_MONUMENTS.some((m) => m.slug === monumentParam)
+        ? monumentParam
+        : undefined;
+
+    if (resolvedSlug) {
+      // Deep-link state is read from the URL after mount so /assistant stays
+      // statically prerendered; syncing this external value into state is the
+      // one legitimate use of setState in an effect here.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelectedSlug(resolvedSlug);
+    }
+
+    const seeded = params.get("q")?.trim();
+    if (!seeded || seeded.length < 3) return;
+    if (autoAskedRef.current === seeded) return;
+    autoAskedRef.current = seeded;
+    void askQuestion(seeded, resolvedSlug);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-12">
@@ -266,6 +415,82 @@ export function HeritageAssistantClient() {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-hairline bg-paper px-4 py-3 print:hidden">
+              <p aria-live="polite" className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                {exchanges.length} {exchanges.length === 1 ? "exchange" : "exchanges"} · saved on this device
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const ok = await copyText(transcriptMarkdown(exchanges));
+                    if (ok) setTranscriptAction("copy");
+                  }}
+                  aria-live="polite"
+                  className="inline-flex items-center gap-1.5 border border-forest/25 bg-ivory px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-forest transition-colors hover:bg-forest hover:text-paper"
+                >
+                  {transcriptAction === "copy" ? (
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {transcriptAction === "copy" ? "Copied" : "Copy transcript"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadTextFile(
+                      "goa-assistant-transcript.md",
+                      transcriptMarkdown(exchanges),
+                      "text/markdown"
+                    );
+                    setTranscriptAction("download");
+                  }}
+                  aria-live="polite"
+                  className="inline-flex items-center gap-1.5 border border-forest/25 bg-ivory px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-forest transition-colors hover:bg-forest hover:text-paper"
+                >
+                  {transcriptAction === "download" ? (
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {transcriptAction === "download" ? "Downloaded" : "Download .md"}
+                </button>
+                {confirmClearTranscript ? (
+                  <span className="flex items-center gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-terracotta">
+                      Clear all?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExchanges([]);
+                        setConfirmClearTranscript(false);
+                      }}
+                      className="border border-terracotta bg-terracotta px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper"
+                    >
+                      Yes, clear
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearTranscript(false)}
+                      className="border border-hairline bg-ivory px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted hover:text-ink"
+                    >
+                      Keep
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearTranscript(true)}
+                    className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted transition-colors hover:text-terracotta"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
             {exchanges.map((ex) => {
               const isRefusal = ex.response.status === "insufficient_evidence";
               const chunksOpen = openChunksId === ex.id;
@@ -345,14 +570,16 @@ export function HeritageAssistantClient() {
                             key={src.source_code}
                             className="border border-hairline bg-ivory p-3 text-xs"
                           >
-                            <span className="font-mono text-[11px] font-semibold text-terracotta">
-                              {src.source_code}
-                            </span>
-                            <p className="mt-0.5 font-semibold text-ink">{src.title}</p>
-                            <p className="text-ink-muted">
-                              {src.author_or_institution}
-                              {src.publication_date ? ` (${src.publication_date})` : ""}
-                            </p>
+                            <Link href={`/sources#src-${src.source_code}`} className="group block">
+                              <span className="font-mono text-[11px] font-semibold text-terracotta group-hover:underline">
+                                {src.source_code}
+                              </span>
+                              <span className="mt-0.5 block font-semibold text-ink">{src.title}</span>
+                              <span className="block text-ink-muted">
+                                {src.author_or_institution}
+                                {src.publication_date ? ` (${src.publication_date})` : ""}
+                              </span>
+                            </Link>
                           </li>
                         ))}
                       </ul>

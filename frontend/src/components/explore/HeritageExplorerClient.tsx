@@ -1,8 +1,9 @@
 "use client";
 
+/* eslint-disable react-hooks/set-state-in-effect -- Shareable map state is read from the URL after mount so /explore stays statically prerendered (same pattern as the directory). */
+
 import "maplibre-gl/dist/maplibre-gl.css";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { ArrowRight, Compass, MapPin, RotateCcw, Search } from "lucide-react";
 import {
   Map as MapLibreMap,
@@ -11,6 +12,7 @@ import {
   type StyleSpecification,
 } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { NearMe } from "@/components/explore/NearMe";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import { BASELINE_MONUMENTS, BaselineMonument } from "@/lib/heritage-data";
 
@@ -83,20 +85,66 @@ function getMarkerColor(category: BaselineMonument["category"]): string {
 }
 
 export function HeritageExplorerClient() {
-  const searchParams = useSearchParams();
-  const initialSlug = searchParams.get("site");
-
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("All");
   const [taluka, setTaluka] = useState<string>("All");
   const [era, setEra] = useState<string>("All");
   const [significance, setSignificance] = useState<string>("All");
   const [selectedSlug, setSelectedSlug] = useState<string>(
-    () =>
-      BASELINE_MONUMENTS.find((m) => m.slug === initialSlug)?.slug ??
-      BASELINE_MONUMENTS[0].slug
+    BASELINE_MONUMENTS[0].slug
   );
   const [mapError, setMapError] = useState<string | null>(null);
+  const [urlReady, setUrlReady] = useState(false);
+
+  // Deep links (e.g. /explore?site=fort-aguada&category=Fort) restore the
+  // full map view after mount so the page stays fully static.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    const categoryParam = params.get("category");
+    const talukaParam = params.get("taluka");
+    const eraParam = params.get("era");
+    const significanceParam = params.get("significance");
+    const site = params.get("site");
+
+    if (q) setQuery(q);
+    if (categoryParam && CATEGORIES.includes(categoryParam as (typeof CATEGORIES)[number])) {
+      setCategory(categoryParam);
+    }
+    if (talukaParam && TALUKAS.includes(talukaParam as (typeof TALUKAS)[number])) {
+      setTaluka(talukaParam);
+    }
+    if (eraParam && ERAS.includes(eraParam as (typeof ERAS)[number])) {
+      setEra(eraParam);
+    }
+    if (
+      significanceParam &&
+      SIGNIFICANCE_FILTERS.includes(significanceParam as (typeof SIGNIFICANCE_FILTERS)[number])
+    ) {
+      setSignificance(significanceParam);
+    }
+    if (site && BASELINE_MONUMENTS.some((m) => m.slug === site)) {
+      setSelectedSlug(site);
+    }
+    setUrlReady(true);
+  }, []);
+
+  // Mirror the current view back into the URL so it can be shared.
+  useEffect(() => {
+    if (!urlReady) return;
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (category !== "All") params.set("category", category);
+    if (taluka !== "All") params.set("taluka", taluka);
+    if (era !== "All") params.set("era", era);
+    if (significance !== "All") params.set("significance", significance);
+    params.set("site", selectedSlug);
+    const search = params.toString();
+    const nextUrl = `${window.location.pathname}?${search}`;
+    if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [urlReady, query, category, taluka, era, significance, selectedSlug]);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -210,6 +258,11 @@ export function HeritageExplorerClient() {
     }
   }
 
+  function handleSelectMonumentBySlug(slug: string) {
+    const monument = BASELINE_MONUMENTS.find((m) => m.slug === slug);
+    if (monument) handleSelectMonument(monument);
+  }
+
   function handleResetFilters() {
     setQuery("");
     setCategory("All");
@@ -306,6 +359,11 @@ export function HeritageExplorerClient() {
           Reset
         </button>
       </div>
+
+      <NearMe
+        onSelect={handleSelectMonumentBySlug}
+        activeSlug={activeMonument.slug}
+      />
 
       {/* Main Map + Site List / Inspector */}
       <div className="grid gap-6 lg:grid-cols-12">

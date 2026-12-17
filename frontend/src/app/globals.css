@@ -454,6 +454,17 @@ body::after {
   outline-offset: 2px;
 }
 
+/* Reader preferences (set on <html> by ReaderPrefsApplier). */
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
+html[data-text-size="xlarge"] {
+  font-size: 125%;
+}
+html[data-reader-font="sans"] .font-serif {
+  font-family: var(--font-sans) !important;
+}
+
 /* Anchored sections clear the sticky header. */
 section[id],
 div[id],

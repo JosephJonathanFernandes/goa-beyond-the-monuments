@@ -22,6 +22,7 @@ export default function SourcesPage() {
   return (
     <div>
       <PageMasthead
+        crumbs={[{ label: "Home", href: "/" }, { label: "Sources & Archives" }]}
         index="VIII"
         eyebrow="The evidence room · Provenance"
         title="Sources, Archives & Provenance Registry"

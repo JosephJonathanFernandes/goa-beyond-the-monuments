@@ -14,6 +14,7 @@ export default function ExplorePage() {
   return (
     <div>
       <PageMasthead
+        crumbs={[{ label: "Home", href: "/" }, { label: "Explore" }]}
         index="III"
         eyebrow="The atlas · Interactive geography"
         title="Explore Goa's Heritage Landscape"

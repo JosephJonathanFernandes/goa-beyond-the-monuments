@@ -9,6 +9,7 @@ import {
   CornerDownLeft,
   Hash,
   History,
+  Layers,
   MapPin,
   Search,
   Sparkles,
@@ -23,7 +24,16 @@ import {
 } from "@/lib/heritage-data";
 import { formatViewedDate, useLibrary } from "@/lib/library";
 
-type AtlasItemKind = "page" | "monument" | "source" | "era" | "claim" | "event" | "recent" | "ask";
+type AtlasItemKind =
+  | "page"
+  | "monument"
+  | "source"
+  | "era"
+  | "claim"
+  | "event"
+  | "element"
+  | "recent"
+  | "ask";
 
 interface AtlasItem {
   id: string;
@@ -193,6 +203,17 @@ const EVENT_ITEMS: AtlasItem[] = BASELINE_MONUMENTS.flatMap((monument) =>
   }))
 );
 
+const ELEMENT_ITEMS: AtlasItem[] = BASELINE_MONUMENTS.flatMap((monument) =>
+  monument.architecturalElements.map((element) => ({
+    id: `element-${monument.slug}-${element.elementName}`,
+    kind: "element" as const,
+    label: element.elementName,
+    meta: `${monument.name} • ${element.style}`,
+    keywords: `${element.materials.join(" ")} ${element.structuralRole} ${element.description}`,
+    href: `/monuments/${monument.slug}#architecture`,
+  }))
+);
+
 const ALL_ITEMS = [
   ...PAGES,
   ...MONUMENT_ITEMS,
@@ -200,6 +221,7 @@ const ALL_ITEMS = [
   ...ERA_ITEMS,
   ...CLAIM_ITEMS,
   ...EVENT_ITEMS,
+  ...ELEMENT_ITEMS,
 ];
 
 const KIND_META: Record<
@@ -212,6 +234,7 @@ const KIND_META: Record<
   source: { label: "Sources", icon: BookOpen },
   claim: { label: "Claims", icon: Hash },
   event: { label: "Events", icon: Clock3 },
+  element: { label: "Architectural elements", icon: Layers },
   recent: { label: "Recently viewed", icon: History },
   ask: { label: "Ask", icon: Sparkles },
 };
@@ -419,7 +442,7 @@ export function AtlasIndex() {
             aria-expanded="true"
             aria-controls="atlas-results"
             aria-autocomplete="list"
-            placeholder="Search monuments, claims, events, eras, sources…"
+            placeholder="Search monuments, claims, events, elements, eras…"
             className="w-full bg-transparent font-serif text-xl text-ink outline-none placeholder:text-ink-muted/70 sm:text-2xl"
           />
           <button

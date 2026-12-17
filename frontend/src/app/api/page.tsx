@@ -162,7 +162,11 @@ export default function ApiPage() {
               <code className="font-mono"> X-Data-Version</code> /
               <code className="font-mono"> X-Record-Count</code> headers so
               caches revalidate cheaply and only change when the curated
-              record does. When you republish a record, link
+              record does. The same record set is also available as an{" "}
+              <a href="/feed.xml" className="text-forest underline hover:text-terracotta">
+                RSS feed
+              </a>
+              {" "}for readers and aggregators. When you republish a record, link
               its canonical dossier URL — each payload includes it — so readers
               can always trace a claim back to its evidence. Records are the
               same curated fields this site renders; nothing is inferred or

@@ -14,6 +14,7 @@ export default function AssistantPage() {
   return (
     <div>
       <PageMasthead
+        crumbs={[{ label: "Home", href: "/" }, { label: "AI Heritage Assistant" }]}
         index="IX"
         eyebrow="The research desk · Evidence-grounded AI"
         title="AI Heritage Assistant"

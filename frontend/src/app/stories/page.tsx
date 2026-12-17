@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { StoriesImmersiveClient } from "@/components/immersive/StoriesImmersiveClient";
+import { ListenDossier } from "@/components/monuments/ListenDossier";
 import { Container } from "@/components/ui/Container";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import { PageMasthead } from "@/components/ui/PageMasthead";
@@ -16,6 +17,7 @@ export default function StoriesPage() {
   return (
     <div>
       <PageMasthead
+        crumbs={[{ label: "Home", href: "/" }, { label: "Stories & Comparisons" }]}
         index="VI"
         eyebrow="The listening room · Immersive essays"
         title="Curated Heritage Narratives & Comparisons"
@@ -40,7 +42,8 @@ export default function StoriesPage() {
             {UNKNOWN_GOA_THEMES.map((story) => (
               <article
                 key={story.slug}
-                className="flex flex-col justify-between gap-5 border border-hairline bg-paper p-8"
+                id={story.slug}
+                className="flex scroll-mt-28 flex-col justify-between gap-5 border border-hairline bg-paper p-8"
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -61,6 +64,13 @@ export default function StoriesPage() {
                     </strong>
                     {story.whyItMatters}
                   </p>
+                  <div className="mt-4">
+                    <ListenDossier
+                      tone="light"
+                      title={`${story.title}. ${story.regionFocus}.`}
+                      paragraphs={[story.summary, `Historical significance. ${story.whyItMatters}`]}
+                    />
+                  </div>
                 </div>
               </article>
             ))}

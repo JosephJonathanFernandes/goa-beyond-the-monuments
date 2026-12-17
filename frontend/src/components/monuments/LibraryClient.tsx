@@ -5,12 +5,15 @@ import {
   ArrowRight,
   Bookmark,
   Clock3,
+  Download,
   NotebookPen,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
+import { downloadTextFile } from "@/lib/clipboard";
 import { BASELINE_MONUMENTS } from "@/lib/heritage-data";
+import { absoluteUrl } from "@/lib/site";
 import {
   clearLibrary,
   formatViewedDate,
@@ -45,6 +48,32 @@ export function LibraryClient() {
   const isEmpty =
     saved.length === 0 && recent.length === 0 && noted.length === 0;
 
+  function exportLibrary() {
+    const lines = ["# My Goa atlas library", ""];
+    if (saved.length > 0) {
+      lines.push("## Saved dossiers", "");
+      for (const m of saved) {
+        lines.push(`- **${m.name}** (${m.plateNumber}) — ${absoluteUrl(`/monuments/${m.slug}`)}`);
+      }
+      lines.push("");
+    }
+    if (recent.length > 0) {
+      lines.push("## Recently viewed", "");
+      for (const { monument, viewedAt } of recent) {
+        lines.push(`- ${monument.name} — viewed ${formatViewedDate(viewedAt)}`);
+      }
+      lines.push("");
+    }
+    if (noted.length > 0) {
+      lines.push("## Research notes", "");
+      for (const { monument, text } of noted) {
+        lines.push(`### ${monument.name}`, "", text, "");
+      }
+    }
+    lines.push("Exported from GOA: BEYOND THE MONUMENTS — your library lives only on this device.");
+    downloadTextFile("goa-my-library.md", `${lines.join("\n")}\n`, "text/markdown");
+  }
+
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -52,7 +81,16 @@ export function LibraryClient() {
           {saved.length} saved · {recent.length} recent · {noted.length} with notes
         </p>
         {!isEmpty ? (
-          confirmClear ? (
+          <span className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={exportLibrary}
+              className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-forest transition-colors hover:text-terracotta"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Export library (.md)
+            </button>
+          {confirmClear ? (
             <span className="flex items-center gap-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-terracotta">
                 Clear everything?
@@ -84,7 +122,8 @@ export function LibraryClient() {
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Clear library
             </button>
-          )
+          )}
+          </span>
         ) : null}
       </div>
 

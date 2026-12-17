@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CinematicTimelineClient } from "@/components/immersive/CinematicTimelineClient";
 import { Container } from "@/components/ui/Container";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import { PageMasthead } from "@/components/ui/PageMasthead";
-import { HISTORICAL_ERAS } from "@/lib/heritage-data";
+import { BASELINE_MONUMENTS, HISTORICAL_ERAS } from "@/lib/heritage-data";
+
+/** Monuments with at least one dated event in each era (from the records). */
+const MONUMENTS_BY_ERA: Record<string, typeof BASELINE_MONUMENTS> = {};
+for (const era of HISTORICAL_ERAS) {
+  MONUMENTS_BY_ERA[era.slug] = BASELINE_MONUMENTS.filter((m) =>
+    m.events.some((event) => event.eraSlug === era.slug)
+  );
+}
 
 export const metadata: Metadata = {
   title: "Historical Timelines",
@@ -16,6 +25,7 @@ export default function TimelinesPage() {
   return (
     <div>
       <PageMasthead
+        crumbs={[{ label: "Home", href: "/" }, { label: "Historical Timelines" }]}
         index="IV"
         eyebrow="The time lens · Six strata"
         title="Historical Timelines of Goa"
@@ -58,6 +68,22 @@ export default function TimelinesPage() {
                 <p className="mt-4 border-t border-hairline pt-3 font-mono text-xs text-forest">
                   Evidence basis: {era.evidenceNote}
                 </p>
+                {MONUMENTS_BY_ERA[era.slug]?.length ? (
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                      Dossiers with events in this era:
+                    </span>
+                    {MONUMENTS_BY_ERA[era.slug].map((monument) => (
+                      <Link
+                        key={monument.slug}
+                        href={`/monuments/${monument.slug}#timeline`}
+                        className="border border-hairline bg-ivory px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-forest transition-colors hover:border-forest hover:bg-forest hover:text-paper"
+                      >
+                        {monument.name}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
               </article>
             ))}
           </div>

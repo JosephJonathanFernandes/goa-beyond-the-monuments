@@ -46,6 +46,7 @@ export default function AboutPage() {
   return (
     <div>
       <PageMasthead
+        crumbs={[{ label: "Home", href: "/" }, { label: "About & Methodology" }]}
         index="X"
         eyebrow="The colophon · Method & governance"
         title="About GOA: BEYOND THE MONUMENTS"

@@ -39,6 +39,7 @@ export default function PerspectivesPage() {
   return (
     <div>
       <PageMasthead
+        crumbs={[{ label: "Home", href: "/" }, { label: "Historical Perspectives" }]}
         index="VII"
         eyebrow="The debate table · Multiple histories"
         title="Every Monument Has More Than One Story"

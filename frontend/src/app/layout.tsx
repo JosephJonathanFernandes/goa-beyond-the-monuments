@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import { AtlasIndex } from "@/components/atlas/AtlasIndex";
+import { ReaderPrefsApplier } from "@/components/ui/ReaderPrefs";
 import { ServiceWorkerRegister } from "@/components/layout/ServiceWorkerRegister";
 import { ShortcutsHelp } from "@/components/layout/ShortcutsHelp";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -48,6 +49,13 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [...SITE_KEYWORDS],
+  alternates: {
+    types: {
+      "application/rss+xml": [
+        { url: "/feed.xml", title: `${SITE_NAME} — Atlas records` },
+      ],
+    },
+  },
   icons: {
     apple: "/apple-touch-icon.png",
   },
@@ -132,6 +140,7 @@ export default function RootLayout({
         </main>
         <SiteFooter />
         <AtlasIndex />
+        <ReaderPrefsApplier />
         <ShortcutsHelp />
         <ServiceWorkerRegister />
         <JsonLd data={SITE_JSON_LD} />

@@ -1,15 +1,55 @@
 "use client";
 
-import { useState } from "react";
+/* eslint-disable react-hooks/set-state-in-effect -- Study deep link is read from the URL after mount so /architecture stays statically prerendered. */
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ArchitecturalAnnotator } from "@/components/architecture/ArchitecturalAnnotator";
-import { ARCHITECTURAL_TYPOLOGY_STUDIES } from "@/lib/heritage-data";
+import {
+  ARCHITECTURAL_TYPOLOGY_STUDIES,
+  BASELINE_MONUMENTS,
+} from "@/lib/heritage-data";
+
+/** Dossier category exemplifying each typology variant (house → story theme). */
+const VARIANT_CATEGORY: Record<string, string | null> = {
+  temple: "Temple",
+  basilica: "Church",
+  fort: "Fort",
+  excavation: "Archaeological Site",
+  house: null,
+};
 
 export function ArchitectureExplorerClient() {
   const [selectedId, setSelectedId] = useState(ARCHITECTURAL_TYPOLOGY_STUDIES[0].id);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const studyParam = new URLSearchParams(window.location.search).get("study");
+    if (
+      studyParam &&
+      ARCHITECTURAL_TYPOLOGY_STUDIES.some((s) => s.id === studyParam)
+    ) {
+      setSelectedId(studyParam);
+    }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const nextUrl = `${window.location.pathname}?study=${selectedId}`;
+    if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [ready, selectedId]);
 
   const study =
     ARCHITECTURAL_TYPOLOGY_STUDIES.find((s) => s.id === selectedId) ??
     ARCHITECTURAL_TYPOLOGY_STUDIES[0];
+
+  const exampleCategory = VARIANT_CATEGORY[study.variant];
+  const examples = exampleCategory
+    ? BASELINE_MONUMENTS.filter((m) => m.category === exampleCategory)
+    : [];
 
   return (
     <div className="flex flex-col gap-10">
@@ -59,6 +99,28 @@ export function ArchitectureExplorerClient() {
         </div>
         <h2 className="font-serif text-3xl font-semibold text-ink">{study.title}</h2>
         <p className="max-w-3xl text-base leading-relaxed text-ink-muted">{study.overview}</p>
+        <div className="flex flex-wrap items-center gap-2 border-t border-hairline pt-4">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+            See it measured in:
+          </span>
+          {examples.map((monument) => (
+            <Link
+              key={monument.slug}
+              href={`/monuments/${monument.slug}#architecture`}
+              className="border border-hairline bg-ivory px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-forest transition-colors hover:border-forest hover:bg-forest hover:text-paper"
+            >
+              {monument.name}
+            </Link>
+          ))}
+          {!exampleCategory ? (
+            <Link
+              href="/stories#vernacular-houses"
+              className="border border-hairline bg-ivory px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-forest transition-colors hover:border-forest hover:bg-forest hover:text-paper"
+            >
+              Vernacular houses story
+            </Link>
+          ) : null}
+        </div>
       </div>
 
       {/* Interactive Diagram + Hotspots */}

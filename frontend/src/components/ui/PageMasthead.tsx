@@ -1,4 +1,6 @@
 import { ReactNode } from "react";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumbs, breadcrumbJsonLd, type Crumb } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 
 interface PageMastheadProps {
@@ -7,6 +9,8 @@ interface PageMastheadProps {
   title: string;
   description: string;
   meta?: string[];
+  /** Optional breadcrumb trail, rendered at the foot of the masthead. */
+  crumbs?: Crumb[];
   children?: ReactNode;
 }
 
@@ -16,10 +20,12 @@ export function PageMasthead({
   title,
   description,
   meta = [],
+  crumbs,
   children,
 }: PageMastheadProps) {
   return (
     <section className="relative overflow-hidden border-b border-forest-deep bg-forest text-shell">
+      {crumbs ? <JsonLd data={breadcrumbJsonLd(crumbs)} /> : null}
       <div className="absolute inset-0 opacity-[0.05] azulejo" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-gold/10 blur-3xl"
@@ -58,6 +64,11 @@ export function PageMasthead({
             {children}
           </div>
         </div>
+        {crumbs ? (
+          <div className="mt-10 border-t border-paper/15 pt-4">
+            <Breadcrumbs items={crumbs} tone="dark" />
+          </div>
+        ) : null}
       </Container>
     </section>
   );

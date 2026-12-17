@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ItineraryBuilder } from "@/components/monuments/ItineraryBuilder";
+import { OfflineAtlas } from "@/components/monuments/OfflineAtlas";
 import { LibraryClient } from "@/components/monuments/LibraryClient";
 import { Breadcrumbs, breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
@@ -35,6 +36,7 @@ export default function LibraryPage() {
           <Breadcrumbs items={crumbs} />
           <LibraryClient />
           <ItineraryBuilder />
+          <OfflineAtlas />
           <p className="border border-hairline bg-paper p-5 font-mono text-xs leading-relaxed text-ink-muted">
             Looking for the shared collection instead?{" "}
             <Link href="/monuments" className="text-forest underline hover:text-terracotta">

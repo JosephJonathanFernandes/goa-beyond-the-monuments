@@ -1,11 +1,12 @@
 /* GOA: BEYOND THE MONUMENTS — offline support.
-radical Cached assets are refreshed each deploy via the version string.
+Cached assets are refreshed each deploy via the version string.
 Keep strategy simple and safe:
-- Navigations: network first, then cache, then /offline.
+- Navigations (and deliberate offline-pack fetches sending Accept: text/html):
+  network first, then cache, then /offline.
 - Static assets (/_next/static, icons, fonts): cache first, refresh in background.
 - Everything else: network only.
 */
-const CACHE_VERSION = "goa-atlas-v1";
+const CACHE_VERSION = "goa-atlas-v2";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 const OFFLINE_URL = "/offline";
@@ -41,13 +42,16 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Page navigations: network first with offline fallback.
-  if (request.mode === "navigate") {
+  // Page navigations (and offline-pack fetches): network first, cache, /offline.
+  const acceptsHtml = request.headers.get("accept")?.includes("text/html");
+  if (request.mode === "navigate" || acceptsHtml) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(PAGE_CACHE).then((cache) => cache.put(request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(PAGE_CACHE).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
         .catch(async () => {

@@ -14,6 +14,7 @@ export default function ArchitecturePage() {
   return (
     <div>
       <PageMasthead
+        crumbs={[{ label: "Home", href: "/" }, { label: "Architecture & Craft" }]}
         index="V"
         eyebrow="The workshop · Materials & craft"
         title="How Goa Was Built"

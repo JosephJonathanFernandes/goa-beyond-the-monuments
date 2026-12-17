@@ -14,6 +14,13 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NearMe } from "@/components/explore/NearMe";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
+import { BookmarkButton } from "@/components/monuments/BookmarkButton";
+import {
+  bearingDegrees,
+  cardinalDirection,
+  formatDistance,
+  haversineKm,
+} from "@/lib/geo";
 import { BASELINE_MONUMENTS, BaselineMonument } from "@/lib/heritage-data";
 
 const CATEGORIES = [
@@ -176,6 +183,18 @@ export function HeritageExplorerClient() {
       BASELINE_MONUMENTS[0]
     );
   }, [filtered, selectedSlug]);
+
+  const distancesFromActive = useMemo(
+    () =>
+      BASELINE_MONUMENTS.filter((m) => m.slug !== activeMonument.slug)
+        .map((monument) => ({
+          monument,
+          distanceKm: haversineKm(activeMonument, monument),
+          direction: cardinalDirection(bearingDegrees(activeMonument, monument)),
+        }))
+        .sort((a, b) => a.distanceKm - b.distanceKm),
+    [activeMonument]
+  );
 
   // Initialize MapLibre GL once
   useEffect(() => {
@@ -479,6 +498,48 @@ export function HeritageExplorerClient() {
               <p className="text-sm leading-relaxed text-ink-muted">
                 {activeMonument.summary}
               </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <BookmarkButton slug={activeMonument.slug} name={activeMonument.name} />
+              <Link
+                href={`/library?itinerary=${activeMonument.slug}`}
+                className="inline-flex items-center gap-1.5 border border-hairline bg-ivory px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-forest transition-colors hover:border-forest"
+              >
+                Start itinerary here
+              </Link>
+              {filtered.length >= 2 ? (
+                <Link
+                  href={`/library?itinerary=${filtered.map((m) => m.slug).join(",")}`}
+                  className="inline-flex items-center gap-1.5 border border-hairline bg-ivory px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-forest transition-colors hover:border-forest"
+                >
+                  Itinerary from filtered ({filtered.length})
+                </Link>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-2 border-t border-hairline pt-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+                Straight-line distances from here
+              </p>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {distancesFromActive.map(({ monument, distanceKm, direction }) => (
+                  <li key={monument.slug}>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectMonument(monument)}
+                      className="flex w-full items-baseline justify-between gap-2 border border-hairline bg-ivory px-2.5 py-1.5 text-left transition-colors hover:border-forest"
+                    >
+                      <span className="truncate text-xs font-medium text-ink">
+                        {monument.name}
+                      </span>
+                      <span className="shrink-0 font-mono text-[10px] text-terracotta">
+                        {formatDistance(distanceKm)} {direction}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-4">

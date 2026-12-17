@@ -191,9 +191,7 @@ export function EvidenceNetwork() {
                 strokeOpacity={edge.layer === "related" ? 0.8 : 0.5}
                 strokeDasharray={edge.layer === "era" ? "5 5" : undefined}
               >
-                <title>
-                  {bySlug.get(edge.a)?.name} ↔ {bySlug.get(edge.b)?.name} — {edge.label}
-                </title>
+                <title>{`${bySlug.get(edge.a)?.name ?? edge.a} ↔ ${bySlug.get(edge.b)?.name ?? edge.b} — ${edge.label}`}</title>
               </line>
             );
           })}
@@ -204,9 +202,7 @@ export function EvidenceNetwork() {
             return (
               <g key={m.slug}>
                 <a href={`/monuments/${m.slug}`}>
-                  <title>
-                    {m.name} ({m.plateNumber}) — {m.claims.length} claims recorded
-                  </title>
+                  <title>{`${m.name} (${m.plateNumber}) — ${m.claims.length} claims recorded`}</title>
                   <circle
                     cx={pos.cx}
                     cy={pos.cy}

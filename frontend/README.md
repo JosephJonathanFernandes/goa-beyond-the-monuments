@@ -138,6 +138,35 @@ It defaults to `https://goabeyondthemonuments.org` in `src/lib/site.ts`.
 - **Assistant continuity.** Citations in answers link to the exact claim and
   source anchor; conversations persist on-device and export as a cited
   Markdown transcript.
+- **Story & interpretation depth.** Living-heritage theme cards are
+  listenable and anchor-linked (`/stories#vernacular-houses`); perspective
+  dossiers can be listened to and every claim links out to the evidence
+  registry and its dossier evidence section.
+- **Architecture cross-links.** Typology studies deep-link via
+  `/architecture?study=…` and chip-link to the measured example dossiers
+  (or the vernacular-houses story for domestic typologies).
+- **Compare from a dossier.** Connected-site cards link straight into the
+  side-by-side comparison (`/monuments?compare=a,b`, dialog auto-opens).
+- **Breadcrumbs everywhere.** All masthead pages render a visible trail plus
+  matching `BreadcrumbList` JSON-LD via the shared `PageMasthead`.
+- **Deep registry links.** Dossier claim IDs open the sources registry with
+  that claim inspected (`/sources?claim=CLM-…`); the registry also filters by
+  monument and source relation, and mirrors its state into the URL.
+- **Dossier mini-map.** Each dossier plots itself among its recorded
+  neighbours (clickable markers, fit-to-bounds), with a plain-link fallback.
+- **Explore handoffs.** The map inspector saves sites, starts itineraries
+  from the active or filtered set, and lists straight-line distances from the
+  active monument.
+- **Offline field pack.** From the Library, one action caches every core
+  page through the service worker (`Accept: text/html` fetches), and the
+  whole personal library (saved, recent, notes) exports as Markdown.
+- **Reader preferences.** Text size (A/A+/A++) and serif/sans typeface,
+  persisted on-device and applied atlas-wide from the dossier rail.
+- **Element search.** The `⌘K` palette also indexes architectural elements
+  across dossiers, landing on the annotator section.
+- **RSS feed.** `/feed.xml` publishes dossier records dated by their claims'
+  last-reviewed dates (never the build time), discoverable via the site-wide
+  `alternate` link type.
 - **Discoverability.** `robots.ts`, `sitemap.ts` (all static routes plus every
   monument slug), `manifest.ts`, an SVG app icon, and `next/og` social cards —
   a site-wide card at `/opengraph-image` and a per-dossier card at

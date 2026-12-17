@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { HelpCircle, Scale } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ClaimInspectorPanel } from "@/components/evidence/ClaimInspectorPanel";
+import { ListenDossier } from "@/components/monuments/ListenDossier";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import {
   CURATED_CLAIMS,
@@ -122,6 +124,17 @@ export function PerspectiveExplorerClient() {
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
               {perspective.openQuestions}
             </p>
+            <div className="mt-4">
+              <ListenDossier
+                tone="light"
+                title={perspective.title}
+                paragraphs={[
+                  perspective.subjectSummary,
+                  `Established facts. ${perspective.establishedFacts}`,
+                  `Open questions. ${perspective.openQuestions}`,
+                ]}
+              />
+            </div>
           </div>
           <p className="font-mono text-[11px] text-forest">
             Click any claim card below to inspect attached institutional, scholarly, or oral
@@ -166,28 +179,48 @@ export function PerspectiveExplorerClient() {
             mappedClaims.map(({ interpretationLabel, claim }) => {
               const selected = activeClaim?.claimIdentifier === claim.claimIdentifier;
               return (
-                <button
+                <div
                   key={claim.claimIdentifier}
-                  type="button"
-                  onClick={() => setSelectedClaimId(claim.claimIdentifier)}
-                  aria-pressed={selected}
-                  className={`flex flex-col items-start gap-3 border p-5 text-left transition-colors ${
+                  className={`flex flex-col gap-3 border p-5 transition-colors ${
                     selected
                       ? "border-terracotta bg-paper ring-2 ring-terracotta/20"
                       : "border-hairline bg-paper/70 hover:border-forest"
                   }`}
                 >
-                  <div className="flex w-full flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-terracotta">
-                      {interpretationLabel}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedClaimId(claim.claimIdentifier)}
+                    aria-pressed={selected}
+                    className="flex w-full flex-col items-start gap-3 text-left"
+                  >
+                    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-xs uppercase tracking-[0.14em] text-terracotta">
+                        {interpretationLabel}
+                      </span>
+                      <EvidenceBadge status={claim.verificationStatus} />
+                    </div>
+                    <p className="font-serif text-lg leading-snug text-ink">{claim.claimText}</p>
+                    <span className="font-mono text-[11px] text-forest">
+                      {claim.claimIdentifier} • {claim.sourceLinks.length} source link(s)
                     </span>
-                    <EvidenceBadge status={claim.verificationStatus} />
+                  </button>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-hairline pt-3">
+                    <Link
+                      href={`/sources?claim=${claim.claimIdentifier}`}
+                      className="font-mono text-[10px] uppercase tracking-[0.1em] text-forest hover:text-terracotta hover:underline"
+                    >
+                      Inspect in evidence registry
+                    </Link>
+                    {claim.monumentSlug ? (
+                      <Link
+                        href={`/monuments/${claim.monumentSlug}#evidence`}
+                        className="font-mono text-[10px] uppercase tracking-[0.1em] text-forest hover:text-terracotta hover:underline"
+                      >
+                        Dossier evidence
+                      </Link>
+                    ) : null}
                   </div>
-                  <p className="font-serif text-lg leading-snug text-ink">{claim.claimText}</p>
-                  <span className="font-mono text-[11px] text-forest">
-                    {claim.claimIdentifier} • {claim.sourceLinks.length} source link(s)
-                  </span>
-                </button>
+                </div>
               );
             })
           )}

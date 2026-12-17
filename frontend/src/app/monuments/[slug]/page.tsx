@@ -8,8 +8,10 @@ import { BookmarkButton } from "@/components/monuments/BookmarkButton";
 import { ClaimCiteButton } from "@/components/monuments/ClaimCiteButton";
 import { DossierActions } from "@/components/monuments/DossierActions";
 import { DossierExport } from "@/components/monuments/DossierExport";
+import { DossierMap } from "@/components/monuments/DossierMap";
 import { DossierTimeline } from "@/components/monuments/DossierTimeline";
 import { DossierToc } from "@/components/monuments/DossierToc";
+import { ReaderPrefsControls } from "@/components/ui/ReaderPrefs";
 import { ListenDossier } from "@/components/monuments/ListenDossier";
 import { RecordVisit } from "@/components/monuments/RecordVisit";
 import { ResearchNotes } from "@/components/monuments/ResearchNotes";
@@ -135,6 +137,17 @@ export default async function MonumentDossierPage({
   const sourceCount = new Set(
     monument.claims.flatMap((claim) => claim.sourceCodes)
   ).size;
+  const relatedSites = monument.relatedMonuments
+    .map((rel) => BASELINE_MONUMENTS.find((m) => m.slug === rel.relatedSlug))
+    .filter((m): m is NonNullable<typeof m> => Boolean(m))
+    .map((m) => ({
+      slug: m.slug,
+      name: m.name,
+      plateNumber: m.plateNumber,
+      category: m.category,
+      latitude: m.latitude,
+      longitude: m.longitude,
+    }));
   const claimStatusCounts = monument.claims.reduce<Record<string, number>>(
     (acc, claim) => {
       acc[claim.verificationStatus] = (acc[claim.verificationStatus] ?? 0) + 1;
@@ -464,7 +477,14 @@ export default async function MonumentDossierPage({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
                     <span className="font-mono text-xs uppercase tracking-[0.14em] text-terracotta">
-                      {claim.claimIdentifier} • {claim.evidenceCategory}
+                      <Link
+                        href={`/sources?claim=${claim.claimIdentifier}`}
+                        className="underline-offset-2 hover:underline"
+                        title={`Inspect ${claim.claimIdentifier} in the evidence registry`}
+                      >
+                        {claim.claimIdentifier}
+                      </Link>{" "}
+                      • {claim.evidenceCategory}
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
                       {registryClaim ? (
@@ -571,9 +591,8 @@ export default async function MonumentDossierPage({
                       )
                     : [];
                   return (
-                    <Link
+                    <div
                       key={rel.relatedSlug}
-                      href={`/monuments/${rel.relatedSlug}`}
                       className="group flex items-center justify-between gap-4 border border-hairline bg-ivory p-3.5 transition-colors hover:border-forest"
                     >
                       <div>
@@ -581,7 +600,9 @@ export default async function MonumentDossierPage({
                           {rel.relationshipType}
                         </span>
                         <p className="font-serif text-lg font-semibold text-ink">
-                          {rel.relatedName}
+                          <Link href={`/monuments/${rel.relatedSlug}`} className="hover:text-terracotta hover:underline">
+                            {rel.relatedName}
+                          </Link>
                         </p>
                         <p className="text-xs text-ink-muted">{rel.description}</p>
                         {sharedSources.length > 0 ? (
@@ -589,16 +610,23 @@ export default async function MonumentDossierPage({
                             Shared sources: {sharedSources.join(", ")}
                           </p>
                         ) : null}
+                        <Link
+                          href={`/monuments?compare=${monument.slug},${rel.relatedSlug}`}
+                          className="mt-2 inline-block font-mono text-[10px] uppercase tracking-[0.1em] text-terracotta hover:underline"
+                        >
+                          Compare side-by-side →
+                        </Link>
                       </div>
                       <ArrowRight
                         className="h-4 w-4 shrink-0 text-forest transition-transform group-hover:translate-x-1"
                         aria-hidden="true"
                       />
-                    </Link>
+                    </div>
                   );
                 })}
               </div>
             )}
+            <DossierMap monument={monument} related={relatedSites} />
           </div>
         </section>
 
@@ -644,6 +672,7 @@ export default async function MonumentDossierPage({
                       </dd>
                     </div>
                   </dl>
+                  <ReaderPrefsControls />
                 </div>
               </div>
             </aside>

@@ -469,7 +469,7 @@ export function MonumentDirectoryClient() {
       {/* Compare tray */}
       {compare.length > 0 ? (
         <div
-          className="fixed inset-x-3 bottom-3 z-40 border border-gold/40 bg-forest-deep/95 p-3 text-shell shadow-2xl backdrop-blur sm:left-1/2 sm:right-auto sm:w-[min(720px,calc(100vw-2rem))] sm:-translate-x-1/2"
+          className="fixed inset-x-3 bottom-[4.75rem] z-40 border border-gold/40 bg-forest-deep/95 p-3 text-shell shadow-2xl backdrop-blur sm:left-1/2 sm:right-auto sm:w-[min(720px,calc(100vw-2rem))] sm:-translate-x-1/2 md:bottom-3"
           role="region"
           aria-label="Dossier comparison tray"
         >

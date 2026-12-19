@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import { AtlasIndex } from "@/components/atlas/AtlasIndex";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { ReaderPrefsApplier } from "@/components/ui/ReaderPrefs";
 import { ServiceWorkerRegister } from "@/components/layout/ServiceWorkerRegister";
 import { ShortcutsHelp } from "@/components/layout/ShortcutsHelp";
@@ -139,6 +140,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <MobileBottomNav />
         <AtlasIndex />
         <ReaderPrefsApplier />
         <ShortcutsHelp />

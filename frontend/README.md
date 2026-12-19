@@ -149,6 +149,20 @@ It defaults to `https://goabeyondthemonuments.org` in `src/lib/site.ts`.
   side-by-side comparison (`/monuments?compare=a,b`, dialog auto-opens).
 - **Breadcrumbs everywhere.** All masthead pages render a visible trail plus
   matching `BreadcrumbList` JSON-LD via the shared `PageMasthead`.
+- **Mobile-first navigation.** Phones get a thumb-reach bottom bar (Home /
+  Map / Dossiers / Library with saved count / Search) with safe-area padding;
+  the shortcuts button and comparison tray lift clear of it, and page content
+  reserves space so the footer is never obscured.
+- **Sticky dossier bar.** After scrolling past the hero, a compact bar slides
+  in under the header with plate, title, Save, Listen, Ask, and Map — the
+  dossier's key actions without scrolling back up.
+- **Touch & motion comfort.** Dossier actions meet 44px touch targets, and
+  the reader preferences add a manual Reduced-motion option alongside text
+  size and typeface.
+- **Keyboard dossier travel.** `Alt+←/→` moves between neighbouring dossiers
+  (documented in the `?` shortcuts panel).
+- **Map geolocation.** The explorer map carries a native locate control
+  alongside Field Mode's distance ranking.
 - **Deep registry links.** Dossier claim IDs open the sources registry with
   that claim inspected (`/sources?claim=CLM-…`); the registry also filters by
   monument and source relation, and mirrors its state into the URL.

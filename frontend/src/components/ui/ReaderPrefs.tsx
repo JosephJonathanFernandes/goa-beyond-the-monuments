@@ -5,6 +5,7 @@ import {
   applyReaderPrefs,
   setReaderPrefs,
   useReaderPrefs,
+  type MotionPreference,
   type ReaderFont,
   type TextSize,
 } from "@/lib/reader-prefs";
@@ -27,6 +28,11 @@ const SIZES: Array<{ value: TextSize; label: string }> = [
 const FONTS: Array<{ value: ReaderFont; label: string }> = [
   { value: "serif", label: "Serif" },
   { value: "sans", label: "Sans" },
+];
+
+const MOTIONS: Array<{ value: MotionPreference; label: string }> = [
+  { value: "auto", label: "Auto" },
+  { value: "reduced", label: "Reduced" },
 ];
 
 /** Compact reading-controls for the dossier rail. */
@@ -81,6 +87,30 @@ export function ReaderPrefsControls() {
                 }`}
               >
                 {font.label}
+              </button>
+            );
+          })}
+        </span>
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <span id="reader-motion-label" className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+          Motion
+        </span>
+        <span role="group" aria-labelledby="reader-motion-label" className="inline-flex border border-hairline">
+          {MOTIONS.map((motion) => {
+            const active = prefs.motion === motion.value;
+            return (
+              <button
+                key={motion.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setReaderPrefs({ motion: motion.value })}
+                className={`px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                  active ? "bg-forest text-paper" : "bg-ivory text-ink-muted hover:text-ink"
+                }`}
+              >
+                {motion.label}
               </button>
             );
           })}

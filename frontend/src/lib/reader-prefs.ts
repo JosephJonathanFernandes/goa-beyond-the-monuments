@@ -9,14 +9,16 @@ import { useSyncExternalStore } from "react";
 
 export type TextSize = "normal" | "large" | "xlarge";
 export type ReaderFont = "serif" | "sans";
+export type MotionPreference = "auto" | "reduced";
 
 export interface ReaderPrefs {
   textSize: TextSize;
   font: ReaderFont;
+  motion: MotionPreference;
 }
 
 const STORAGE_KEY = "goa-atlas:reader-prefs:v1";
-const DEFAULTS: ReaderPrefs = { textSize: "normal", font: "serif" };
+const DEFAULTS: ReaderPrefs = { textSize: "normal", font: "serif", motion: "auto" };
 
 let cachedRaw: string | null = null;
 let cachedPrefs: ReaderPrefs = DEFAULTS;
@@ -36,6 +38,7 @@ function parse(raw: string): ReaderPrefs {
           ? parsed.textSize
           : "normal",
       font: parsed.font === "sans" ? "sans" : "serif",
+      motion: parsed.motion === "reduced" ? "reduced" : "auto",
     };
   } catch {
     cachedPrefs = DEFAULTS;
@@ -95,5 +98,10 @@ export function applyReaderPrefs(prefs: ReaderPrefs): void {
     root.dataset.readerFont = "sans";
   } else {
     delete root.dataset.readerFont;
+  }
+  if (prefs.motion === "reduced") {
+    root.dataset.motion = "reduce";
+  } else {
+    delete root.dataset.motion;
   }
 }

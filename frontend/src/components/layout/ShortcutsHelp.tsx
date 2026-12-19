@@ -10,6 +10,7 @@ const SHORTCUTS: Array<[string, string]> = [
   ["Enter", "Open the highlighted result"],
   ["Esc", "Close search, menus, and dialogs"],
   ["← →", "Step through a dossier timeline (when its slider is focused)"],
+  ["Alt + ← →", "Previous / next dossier"],
   ["?", "Show this shortcuts panel"],
 ];
 
@@ -43,7 +44,7 @@ export function ShortcutsHelp() {
         onClick={() => dialogRef.current?.showModal()}
         aria-label="Keyboard shortcuts"
         title="Keyboard shortcuts (?)"
-        className="fixed bottom-4 right-4 z-[60] hidden h-10 w-10 items-center justify-center border border-hairline bg-paper/95 text-ink-muted shadow-lg backdrop-blur transition-colors hover:border-forest hover:text-forest print:hidden sm:inline-flex"
+        className="fixed bottom-20 right-4 z-[60] hidden h-10 w-10 items-center justify-center border border-hairline bg-paper/95 text-ink-muted shadow-lg backdrop-blur transition-colors hover:border-forest hover:text-forest print:hidden sm:inline-flex md:bottom-4"
       >
         <Keyboard className="h-4 w-4" aria-hidden="true" />
       </button>

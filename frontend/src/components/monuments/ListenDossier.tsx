@@ -97,7 +97,7 @@ export function ListenDossier({ title, paragraphs, tone = "dark" }: ListenDossie
         </button>
       )}
       {state === "unsupported" ? (
-        <span role="status" className="font-mono text-[10px] text-shell/60">
+        <span role="status" className={`font-mono text-[10px] ${tone === "dark" ? "text-shell/60" : "text-ink-muted"}`}>
           Speech not available on this device
         </span>
       ) : null}

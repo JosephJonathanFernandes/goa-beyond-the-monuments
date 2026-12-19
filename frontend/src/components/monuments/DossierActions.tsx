@@ -53,7 +53,7 @@ export function DossierActions({ name, slug, plateNumber }: DossierActionsProps)
         type="button"
         onClick={() => copy(citation, "citation")}
         aria-live="polite"
-        className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
+        className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
       >
         {done === "citation" ? (
           <Check className="h-3.5 w-3.5 text-jade" aria-hidden="true" />
@@ -67,7 +67,7 @@ export function DossierActions({ name, slug, plateNumber }: DossierActionsProps)
         type="button"
         onClick={() => copy(url, "link")}
         aria-live="polite"
-        className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
+        className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
       >
         {done === "link" ? (
           <Check className="h-3.5 w-3.5 text-jade" aria-hidden="true" />
@@ -81,7 +81,7 @@ export function DossierActions({ name, slug, plateNumber }: DossierActionsProps)
         type="button"
         onClick={share}
         aria-live="polite"
-        className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
+        className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
       >
         {done === "share" ? (
           <Check className="h-3.5 w-3.5 text-jade" aria-hidden="true" />
@@ -94,7 +94,7 @@ export function DossierActions({ name, slug, plateNumber }: DossierActionsProps)
       <button
         type="button"
         onClick={() => window.print()}
-        className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
+        className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
       >
         <Printer className="h-3.5 w-3.5" aria-hidden="true" />
         Print

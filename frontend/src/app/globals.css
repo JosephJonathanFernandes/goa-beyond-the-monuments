@@ -465,6 +465,25 @@ html[data-reader-font="sans"] .font-serif {
   font-family: var(--font-sans) !important;
 }
 
+/* Manual reduced-motion preference (mirrors the media query above). */
+html[data-motion="reduce"] {
+  scroll-behavior: auto;
+}
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* Clear the mobile bottom navigation at the foot of every page. */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 4.5rem;
+  }
+}
+
 /* Anchored sections clear the sticky header. */
 section[id],
 div[id],

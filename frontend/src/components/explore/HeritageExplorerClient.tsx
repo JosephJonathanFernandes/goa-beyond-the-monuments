@@ -6,6 +6,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import Link from "next/link";
 import { ArrowRight, Compass, MapPin, RotateCcw, Search } from "lucide-react";
 import {
+  GeolocateControl,
   Map as MapLibreMap,
   Marker,
   NavigationControl,
@@ -209,6 +210,14 @@ export function HeritageExplorerClient() {
         attributionControl: { compact: true },
       });
       map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+      map.addControl(
+        new GeolocateControl({
+          positionOptions: { enableHighAccuracy: true },
+          trackUserLocation: true,
+          showUserLocation: true,
+        }),
+        "top-right"
+      );
       map.on("error", () => {
         // Keep interactive UI working even if external tiles fail offline
       });

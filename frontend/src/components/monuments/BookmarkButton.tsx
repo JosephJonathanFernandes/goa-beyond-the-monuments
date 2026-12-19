@@ -37,7 +37,7 @@ export function BookmarkButton({
         saved ? `Remove ${name} from your library` : `Save ${name} to your library`
       }
       className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${toneClasses} ${
-        compact ? "px-2 py-1.5" : "px-3 py-1.5"
+        compact ? "px-2 py-1.5" : "min-h-11 px-3 py-1.5"
       }`}
     >
       {saved ? (

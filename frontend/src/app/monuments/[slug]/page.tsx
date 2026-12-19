@@ -10,6 +10,8 @@ import { DossierActions } from "@/components/monuments/DossierActions";
 import { DossierExport } from "@/components/monuments/DossierExport";
 import { DossierMap } from "@/components/monuments/DossierMap";
 import { DossierTimeline } from "@/components/monuments/DossierTimeline";
+import { DossierShortcuts } from "@/components/monuments/DossierShortcuts";
+import { DossierStickyBar } from "@/components/monuments/DossierStickyBar";
 import { DossierToc } from "@/components/monuments/DossierToc";
 import { ReaderPrefsControls } from "@/components/ui/ReaderPrefs";
 import { ListenDossier } from "@/components/monuments/ListenDossier";
@@ -204,6 +206,19 @@ export default async function MonumentDossierPage({
   return (
     <div>
       <RecordVisit slug={monument.slug} />
+      <DossierShortcuts previousSlug={previous?.slug ?? null} nextSlug={next?.slug ?? null} />
+      <DossierStickyBar
+        slug={monument.slug}
+        name={monument.name}
+        plateNumber={monument.plateNumber}
+        listenTitle={`${monument.name}. ${monument.plateNumber}, ${monument.category}, ${monument.taluka} Taluka.`}
+        listenParagraphs={[
+          monument.summary,
+          `Historical context. ${monument.historicalContext}`,
+          `Cultural significance. ${monument.culturalSignificance}`,
+          `Conservation. ${monument.conservationStatus}`,
+        ]}
+      />
       <JsonLd data={dossierJsonLd} />
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <section className="relative overflow-hidden border-b border-forest-deep bg-forest text-shell">
@@ -224,14 +239,14 @@ export default async function MonumentDossierPage({
               />
               <Link
                 href={`/assistant?monument=${monument.slug}`}
-                className="inline-flex items-center gap-1.5 border border-gold/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-gold transition-colors hover:bg-gold hover:text-forest-void"
+                className="inline-flex items-center gap-1.5 border border-gold/40 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-gold transition-colors hover:bg-gold hover:text-forest-void"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Ask the assistant
               </Link>
               <Link
                 href={`/explore?site=${monument.slug}`}
-                className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
+                className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
               >
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                 View on map
@@ -240,7 +255,7 @@ export default async function MonumentDossierPage({
                 href={`https://www.google.com/maps/dir/?api=1&destination=${monument.latitude},${monument.longitude}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
+                className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
               >
                 <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
                 Directions
@@ -316,7 +331,7 @@ export default async function MonumentDossierPage({
                 <li key={item.id} className="shrink-0">
                   <a
                     href={`#${item.id}`}
-                    className="inline-block border border-hairline bg-paper px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-forest"
+                    className="inline-block border border-hairline bg-paper px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-forest"
                   >
                     {item.label}
                   </a>

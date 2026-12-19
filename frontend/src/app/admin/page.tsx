@@ -15,6 +15,7 @@ export default function AdminCmsPage() {
     <div className="bg-ivory py-16">
       <Container className="flex flex-col gap-10">
         <SectionHeader
+          as="h1"
           eyebrow="Phase 2 • Content Management & Editorial Integrity"
           title="Editorial Verification CMS"
           description="Manage monument drafts, attach source attribution, and enforce human verification before any curated, community, or AI-assisted entry goes live."

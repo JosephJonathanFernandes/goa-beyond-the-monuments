@@ -128,6 +128,17 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
+      <head>
+        {/* Explicit RSS discovery: metadata alternate types are overridden
+            wherever a page defines its own alternates.canonical, so the
+            feed link is emitted directly to survive route-level merging. */}
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={`${SITE_NAME} — Atlas records`}
+          href="/feed.xml"
+        />
+      </head>
       <body className="flex min-h-full flex-col bg-ivory text-ink">
         <a
           href="#main-content"

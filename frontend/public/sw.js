@@ -5,8 +5,10 @@ Keep strategy simple and safe:
   network first, then cache, then /offline.
 - Static assets (/_next/static, icons, fonts): cache first, refresh in background.
 - Everything else: network only.
+- A response is only cached when its content type matches what was asked for,
+  so an HTML fallback can never poison the script/style cache after a rebuild.
 */
-const CACHE_VERSION = "goa-atlas-v2";
+const CACHE_VERSION = "goa-atlas-v3";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 const OFFLINE_URL = "/offline";
@@ -65,25 +67,58 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets: cache-first with background refresh.
+  // Static assets: cache-first with background refresh (type-checked writes).
   const isStatic =
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icon") ||
     url.pathname === "/apple-touch-icon.png" ||
     url.pathname.endsWith(".woff2");
   if (isStatic) {
+    const expectedType = url.pathname.endsWith(".js")
+      ? "javascript"
+      : url.pathname.endsWith(".css")
+        ? "css"
+        : url.pathname.endsWith(".woff2")
+          ? "font"
+          : url.pathname.endsWith(".png") || url.pathname.endsWith(".svg")
+            ? "image"
+            : null;
     event.respondWith(
       caches.match(request).then((cached) => {
-        const network = fetch(request)
-          .then((response) => {
-            if (response && response.status === 200) {
-              const copy = response.clone();
-              caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || network;
+        if (cached) {
+          const servedType = cached.headers.get("content-type") || "";
+          if (!expectedType || servedType.includes(expectedType)) {
+            // Refresh in the background, then serve the good copy.
+            fetch(request)
+              .then((response) => {
+                if (
+                  response &&
+                  response.status === 200 &&
+                  (!expectedType ||
+                    (response.headers.get("content-type") || "").includes(expectedType))
+                ) {
+                  const copy = response.clone();
+                  caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+                }
+              })
+              .catch(() => {});
+            return cached;
+          }
+          // Poisoned entry (wrong type): drop it and refetch from network.
+          caches.open(STATIC_CACHE).then((cache) => cache.delete(request));
+        }
+        return fetch(request).then((response) => {
+          if (
+            response &&
+            response.status === 200 &&
+            (!expectedType ||
+              (response.headers.get("content-type") || "").includes(expectedType))
+          ) {
+            const copy = response.clone();
+            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        });
       })
     );
   }

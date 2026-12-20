@@ -24,7 +24,7 @@ const ENDPOINTS = [
     method: "GET",
     path: "/api/monuments",
     description:
-      "List monuments with summary fields and counts. Optional filters: ?q=, ?category=, ?taluka=, ?era=.",
+      "List monuments with summary fields and counts. Filters: ?q=, ?category=, ?taluka=, ?era=, ?material=, ?status=. Sort with ?sort=plate|name|period|claims; paginate with ?page=&perPage= (1–50).",
     icon: Braces,
   },
   {
@@ -73,7 +73,7 @@ const ENDPOINTS = [
     method: "GET",
     path: "/api/graph?layer=related",
     description:
-      "The evidence network as data — nodes (placed by real coordinates) and edges by layer: related, sources, or era.",
+      "The evidence network as data — nodes (placed by real coordinates) and edges by layer: related, sources, or era. Add ?focus=<slug> for one node's direct edges only.",
     icon: Braces,
   },
 ] as const;

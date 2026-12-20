@@ -9,9 +9,13 @@ import {
 /**
  * Evidence-network graph as data: nodes placed by real coordinates, edges
  * for the requested layer (related | sources | era, default related).
+ * ?focus=<slug> keeps only that node and its direct edges.
  */
 export function GET(request: NextRequest) {
-  const payload = graphPayload({ layer: request.nextUrl.searchParams.get("layer") });
+  const payload = graphPayload({
+    layer: request.nextUrl.searchParams.get("layer"),
+    focus: request.nextUrl.searchParams.get("focus"),
+  });
   const body = JSON.stringify(payload, null, 2);
   const versionHeaders = apiVersionHeaders(body, payload.edgeCount);
   if (isNotModified(request, versionHeaders)) {

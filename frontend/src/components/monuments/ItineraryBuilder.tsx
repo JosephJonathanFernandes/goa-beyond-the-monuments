@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  BookmarkPlus,
   Check,
   Copy,
   Download,
@@ -21,7 +22,7 @@ import {
   nearestNeighbourRoute,
   type RouteStop,
 } from "@/lib/geo";
-import { useLibrary } from "@/lib/library";
+import { saveTrail, useLibrary } from "@/lib/library";
 
 type OrderMode = "nearest" | "plate";
 
@@ -76,7 +77,8 @@ export function ItineraryBuilder() {
   const [selectionOverride, setSelectionOverride] = useState<string[] | null>(null);
   const [orderMode, setOrderMode] = useState<OrderMode>("nearest");
   const [startSlug, setStartSlug] = useState<string>("");
-  const [done, setDone] = useState<"copy" | "md" | "csv" | null>(null);
+  const [done, setDone] = useState<"copy" | "md" | "csv" | "saved" | null>(null);
+  const [trailName, setTrailName] = useState("");
 
   useEffect(() => {
     if (!done) return;
@@ -296,6 +298,38 @@ export function ItineraryBuilder() {
               );
             })}
           </ol>
+
+          <div className="flex flex-wrap items-center gap-3 border border-dashed border-hairline bg-ivory/60 p-4 print:hidden">
+            <label htmlFor="trail-name" className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+              Name this trail
+            </label>
+            <input
+              id="trail-name"
+              type="text"
+              value={trailName}
+              onChange={(e) => setTrailName(e.target.value)}
+              placeholder="e.g. Mandovi mouth day"
+              maxLength={80}
+              className="min-w-48 flex-1 border border-hairline bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted"
+            />
+            <button
+              type="button"
+              aria-live="polite"
+              onClick={() => {
+                saveTrail(trailName.trim() || `Trail of ${stops.length} stops`, stops.map((s) => s.monument.slug));
+                setTrailName("");
+                setDone("saved");
+              }}
+              className="inline-flex items-center gap-1.5 border border-terracotta/40 bg-terracotta/5 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-terracotta transition-colors hover:bg-terracotta hover:text-paper"
+            >
+              {done === "saved" ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {done === "saved" ? "Saved to library" : "Save trail"}
+            </button>
+          </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p aria-live="polite" className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">

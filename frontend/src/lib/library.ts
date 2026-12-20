@@ -20,10 +20,22 @@ export interface LibraryState {
   progress: Record<string, { fraction: number; section: string }>;
   /** Fieldwork checklist: monuments the visitor has personally visited. */
   visited: string[];
+  /** Verification stamps: epoch ms when each monument was marked visited. */
+  visitedAt: Record<string, number>;
+  /** Saved field trails: named stop sequences built from the itinerary. */
+  savedTrails: SavedTrail[];
+}
+
+export interface SavedTrail {
+  id: string;
+  name: string;
+  slugs: string[];
+  createdAt: number;
 }
 
 const STORAGE_KEY = "goa-atlas:library:v1";
 const MAX_RECENT = 8;
+const MAX_SAVED_TRAILS = 12;
 
 const EMPTY: LibraryState = {
   bookmarks: [],
@@ -31,6 +43,8 @@ const EMPTY: LibraryState = {
   notes: {},
   progress: {},
   visited: [],
+  visitedAt: {},
+  savedTrails: [],
 };
 
 let cachedRaw: string | null = null;
@@ -67,6 +81,13 @@ function parse(raw: string): LibraryState {
           ? parsed.progress
           : {},
       visited: Array.isArray(parsed.visited) ? parsed.visited : [],
+      visitedAt:
+        parsed.visitedAt &&
+        typeof parsed.visitedAt === "object" &&
+        !Array.isArray(parsed.visitedAt)
+          ? parsed.visitedAt
+          : {},
+      savedTrails: Array.isArray(parsed.savedTrails) ? parsed.savedTrails : [],
     };
   } catch {
     cachedState = EMPTY;
@@ -162,10 +183,38 @@ export function setProgress(
 
 export function toggleVisited(slug: string): void {
   const current = getSnapshot();
-  const visited = current.visited.includes(slug)
+  const isVisited = current.visited.includes(slug);
+  const visited = isVisited
     ? current.visited.filter((s) => s !== slug)
     : [...current.visited, slug];
-  writeLibrary({ ...current, visited });
+  const visitedAt = { ...current.visitedAt };
+  if (isVisited) {
+    delete visitedAt[slug];
+  } else {
+    visitedAt[slug] = Date.now();
+  }
+  writeLibrary({ ...current, visited, visitedAt });
+}
+
+export function saveTrail(name: string, slugs: string[]): SavedTrail {
+  const current = getSnapshot();
+  const trail: SavedTrail = {
+    id: `trail-${Date.now()}`,
+    name: name.trim() || "Untitled trail",
+    slugs: [...slugs],
+    createdAt: Date.now(),
+  };
+  const savedTrails = [trail, ...current.savedTrails].slice(0, MAX_SAVED_TRAILS);
+  writeLibrary({ ...current, savedTrails });
+  return trail;
+}
+
+export function deleteSavedTrail(id: string): void {
+  const current = getSnapshot();
+  writeLibrary({
+    ...current,
+    savedTrails: current.savedTrails.filter((trail) => trail.id !== id),
+  });
 }
 
 export function clearLibrary(): void {

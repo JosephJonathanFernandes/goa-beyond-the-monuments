@@ -9,15 +9,18 @@ import {
   Download,
   Footprints,
   NotebookPen,
+  Route as RouteIcon,
+  Stamp,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import { downloadTextFile } from "@/lib/clipboard";
 import { BASELINE_MONUMENTS } from "@/lib/heritage-data";
 import { absoluteUrl } from "@/lib/site";
 import {
   clearLibrary,
+  deleteSavedTrail,
   formatViewedDate,
   setNote,
   toggleBookmark,
@@ -32,6 +35,14 @@ function bySlug(slug: string) {
 export function LibraryClient() {
   const library = useLibrary();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [exportDone, setExportDone] = useState<"md" | "json" | null>(null);
+
+  // Clear the export confirmation after a moment.
+  useEffect(() => {
+    if (!exportDone) return;
+    const timer = window.setTimeout(() => setExportDone(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [exportDone]);
 
   const saved = library.bookmarks
     .map((slug) => bySlug(slug))
@@ -65,7 +76,8 @@ export function LibraryClient() {
     recent.length === 0 &&
     noted.length === 0 &&
     progressItems.length === 0 &&
-    visitedMonuments.length === 0;
+    visitedMonuments.length === 0 &&
+    library.savedTrails.length === 0;
 
   function exportLibrary() {
     const lines = ["# My Goa atlas library", ""];
@@ -101,12 +113,86 @@ export function LibraryClient() {
     if (visitedMonuments.length > 0) {
       lines.push("## Field checklist — visited", "");
       for (const m of visitedMonuments) {
-        lines.push(`- ✓ ${m.name} (${m.plateNumber})`);
+        const stamp = library.visitedAt[m.slug];
+        lines.push(
+          `- ✓ ${m.name} (${m.plateNumber})${stamp ? ` — verified ${formatViewedDate(stamp)}` : ""}`
+        );
       }
       lines.push("");
     }
+    if (library.savedTrails.length > 0) {
+      lines.push("## Saved trails", "");
+      for (const trail of library.savedTrails) {
+        lines.push(`### ${trail.name} — ${absoluteUrl(`/library?itinerary=${trail.slugs.join(",")}`)}`, "");
+        trail.slugs.forEach((slug, i) => {
+          const m = bySlug(slug);
+          if (m) lines.push(`${i + 1}. ${m.name} (${m.plateNumber})`);
+        });
+        lines.push("");
+      }
+    }
     lines.push("Exported from GOA: BEYOND THE MONUMENTS — your library lives only on this device.");
     downloadTextFile("goa-my-library.md", `${lines.join("\n")}\n`, "text/markdown");
+    setExportDone("md");
+  }
+
+  function exportLibraryJson() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      savedDossiers: saved.map((m) => ({
+        slug: m.slug,
+        name: m.name,
+        plateNumber: m.plateNumber,
+        url: absoluteUrl(`/monuments/${m.slug}`),
+      })),
+      recentlyViewed: recent.map(({ monument, viewedAt }) => ({
+        slug: monument.slug,
+        name: monument.name,
+        viewedAt: new Date(viewedAt).toISOString(),
+      })),
+      notes: noted.map(({ monument, text }) => ({
+        slug: monument.slug,
+        name: monument.name,
+        text,
+        url: absoluteUrl(`/monuments/${monument.slug}#notes`),
+      })),
+      readingProgress: progressItems.map(({ monument, fraction, section }) => ({
+        slug: monument.slug,
+        name: monument.name,
+        fraction: Number(fraction.toFixed(3)),
+        section,
+        resumeUrl: absoluteUrl(`/monuments/${monument.slug}#${section}`),
+      })),
+      visited: visitedMonuments.map((m) => ({
+        slug: m.slug,
+        name: m.name,
+        plateNumber: m.plateNumber,
+        verifiedAt: library.visitedAt[m.slug]
+          ? new Date(library.visitedAt[m.slug]).toISOString()
+          : null,
+      })),
+      savedTrails: library.savedTrails.map((trail) => ({
+        name: trail.name,
+        createdAt: new Date(trail.createdAt).toISOString(),
+        stops: trail.slugs
+          .map((slug) => bySlug(slug))
+          .filter((m): m is NonNullable<typeof m> => Boolean(m))
+          .map((m) => ({
+            slug: m.slug,
+            name: m.name,
+            plateNumber: m.plateNumber,
+            latitude: m.latitude,
+            longitude: m.longitude,
+            url: absoluteUrl(`/monuments/${m.slug}`),
+          })),
+      })),
+    };
+    downloadTextFile(
+      "goa-my-library.json",
+      `${JSON.stringify(payload, null, 2)}\n`,
+      "application/json"
+    );
+    setExportDone("json");
   }
 
   return (
@@ -114,17 +200,28 @@ export function LibraryClient() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p aria-live="polite" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
           {saved.length} saved · {recent.length} recent · {noted.length} with notes ·{" "}
-          {progressItems.length} in progress · {visitedMonuments.length}/{BASELINE_MONUMENTS.length} visited
+          {progressItems.length} in progress · {visitedMonuments.length}/{BASELINE_MONUMENTS.length} visited ·{" "}
+          {library.savedTrails.length} saved {library.savedTrails.length === 1 ? "trail" : "trails"}
         </p>
         {!isEmpty ? (
           <span className="flex items-center gap-3">
             <button
               type="button"
               onClick={exportLibrary}
+              aria-live="polite"
               className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-forest transition-colors hover:text-terracotta"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Export library (.md)
+              {exportDone === "md" ? "Exported ✓" : "Export library (.md)"}
+            </button>
+            <button
+              type="button"
+              onClick={exportLibraryJson}
+              aria-live="polite"
+              className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-forest transition-colors hover:text-terracotta"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              {exportDone === "json" ? "Exported ✓" : "Export library (.json)"}
             </button>
           {confirmClear ? (
             <span className="flex items-center gap-2">
@@ -356,11 +453,18 @@ export function LibraryClient() {
         <ul className="grid gap-3 sm:grid-cols-2">
           {BASELINE_MONUMENTS.map((monument) => {
             const done = visitedMonuments.some((m) => m.slug === monument.slug);
+            const stamp = library.visitedAt[monument.slug];
             return (
               <li key={monument.slug} className={`flex items-center justify-between gap-3 border p-4 ${done ? "border-jade/40 bg-jade/[0.06]" : "border-hairline bg-paper"}`}>
                 <Link href={`/monuments/${monument.slug}`} className="min-w-0">
                   <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-terracotta">{monument.plateNumber}</span>
                   <span className={`block truncate font-serif text-lg font-semibold ${done ? "text-forest" : "text-ink"}`}>{monument.name}</span>
+                  {done && stamp ? (
+                    <span className="mt-0.5 flex items-center gap-1 font-mono text-[10px] text-jade">
+                      <Stamp className="h-3 w-3" aria-hidden="true" />
+                      Verified {formatViewedDate(stamp)}
+                    </span>
+                  ) : null}
                 </Link>
                 <button
                   type="button"
@@ -376,6 +480,63 @@ export function LibraryClient() {
           })}
         </ul>
       </section>
+
+      {library.savedTrails.length > 0 ? (
+        <section aria-labelledby="library-trails-title" className="flex flex-col gap-5">
+          <h2 id="library-trails-title" className="flex items-center gap-2 font-serif text-3xl font-semibold text-ink">
+            <RouteIcon className="h-6 w-6 text-terracotta" aria-hidden="true" />
+            Saved trails
+          </h2>
+          <ul className="grid gap-4 md:grid-cols-2">
+            {library.savedTrails.map((trail) => (
+              <li key={trail.id} className="border border-hairline bg-paper p-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="font-serif text-xl font-semibold text-ink">{trail.name}</h3>
+                  <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                    {trail.slugs.length} stops
+                  </span>
+                </div>
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                  Saved {formatViewedDate(trail.createdAt)}
+                </p>
+                <ol className="mt-3 flex flex-col gap-1.5">
+                  {trail.slugs.map((slug, i) => {
+                    const m = bySlug(slug);
+                    if (!m) return null;
+                    return (
+                      <li key={slug} className="flex items-baseline gap-2 text-sm">
+                        <span className="font-mono text-[10px] font-semibold text-terracotta">{String(i + 1).padStart(2, "0")}</span>
+                        <Link href={`/monuments/${m.slug}`} className="font-semibold text-ink hover:text-terracotta hover:underline">
+                          {m.name}
+                        </Link>
+                        <span className="font-mono text-[10px] text-ink-muted">{m.plateNumber}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-hairline pt-3">
+                  <Link
+                    href={`/library?itinerary=${trail.slugs.join(",")}`}
+                    className="inline-flex items-center gap-1.5 border border-forest/30 bg-ivory px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-forest transition-colors hover:bg-forest hover:text-paper"
+                  >
+                    Open in itinerary
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => deleteSavedTrail(trail.id)}
+                    aria-label={`Delete saved trail ${trail.name}`}
+                    className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted transition-colors hover:text-terracotta"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

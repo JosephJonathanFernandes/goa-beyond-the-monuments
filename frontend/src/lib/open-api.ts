@@ -56,14 +56,60 @@ export interface MonumentQuery {
   category?: string | null;
   taluka?: string | null;
   era?: string | null;
+  material?: string | null;
+  status?: string | null;
+  sort?: string | null;
+  page?: string | null;
+  perPage?: string | null;
+}
+
+const MONUMENT_SORTS = ["plate", "name", "period", "claims"] as const;
+export type MonumentSort = (typeof MONUMENT_SORTS)[number];
+
+export function parseMonumentSort(value: string | null | undefined): MonumentSort {
+  return MONUMENT_SORTS.includes(value as MonumentSort) ? (value as MonumentSort) : "plate";
+}
+
+/** Bounded pagination: page ≥ 1, perPage clamped to 1–50 (default 8). */
+export function parsePagination(
+  pageParam: string | null | undefined,
+  perPageParam: string | null | undefined
+): { page: number; perPage: number } {
+  const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
+  const rawPerPage = Number.parseInt(perPageParam ?? "8", 10) || 8;
+  const perPage = Math.min(50, Math.max(1, rawPerPage));
+  return { page, perPage };
+}
+
+export function sortMonuments(items: BaselineMonument[], sort: MonumentSort): BaselineMonument[] {
+  const next = [...items];
+  switch (sort) {
+    case "name":
+      next.sort((a, b) => a.name.localeCompare(b.name));
+      break;
+    case "period":
+      next.sort((a, b) => a.periodLabel.localeCompare(b.periodLabel));
+      break;
+    case "claims":
+      next.sort((a, b) => b.claims.length - a.claims.length || a.plateNumber.localeCompare(b.plateNumber));
+      break;
+    default:
+      next.sort((a, b) => a.plateNumber.localeCompare(b.plateNumber));
+  }
+  return next;
 }
 
 export function filterMonuments(query: MonumentQuery): BaselineMonument[] {
   const q = (query.q ?? "").trim().toLowerCase();
+  const material = (query.material ?? "").trim().toLowerCase();
   return BASELINE_MONUMENTS.filter((m) => {
     if (query.category && m.category !== query.category) return false;
     if (query.taluka && m.taluka !== query.taluka) return false;
     if (query.era && m.eraTag !== query.era) return false;
+    if (query.status && m.verificationStatus !== query.status) return false;
+    if (material && !m.primaryMaterials.some((mat) => mat.toLowerCase().includes(material))) {
+      return false;
+    }
     if (!q) return true;
     return (
       m.name.toLowerCase().includes(q) ||
@@ -100,17 +146,31 @@ export function monumentSummary(m: BaselineMonument) {
 }
 
 export function monumentsListPayload(query: MonumentQuery) {
-  const filtered = filterMonuments(query);
+  const sort = parseMonumentSort(query.sort);
+  const { page, perPage } = parsePagination(query.page, query.perPage);
+  const filtered = sortMonuments(filterMonuments(query), sort);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * perPage;
+  const pageItems = filtered.slice(start, start + perPage);
+
   return {
-    count: filtered.length,
-    total: BASELINE_MONUMENTS.length,
+    count: pageItems.length,
+    total: filtered.length,
+    totalAll: BASELINE_MONUMENTS.length,
+    page: safePage,
+    perPage,
+    totalPages,
+    sort,
     filters: {
       q: query.q ?? null,
       category: query.category ?? null,
       taluka: query.taluka ?? null,
       era: query.era ?? null,
+      material: query.material ?? null,
+      status: query.status ?? null,
     },
-    monuments: filtered.map(monumentSummary),
+    monuments: pageItems.map(monumentSummary),
   };
 }
 
@@ -223,6 +283,7 @@ export function materialsPayload() {
 
 export interface GraphQuery {
   layer?: string | null;
+  focus?: string | null;
 }
 
 export function graphPayload(query: GraphQuery) {
@@ -281,5 +342,26 @@ export function graphPayload(query: GraphQuery) {
     }
   }
 
-  return { layer, nodes, edges, edgeCount: edges.length };
+  const focus =
+    query.focus && BASELINE_MONUMENTS.some((m) => m.slug === query.focus)
+      ? query.focus
+      : null;
+  const visibleEdges = focus
+    ? edges.filter((edge) => edge.a === focus || edge.b === focus)
+    : edges;
+  const visibleSlugs = focus
+    ? new Set([focus, ...visibleEdges.flatMap((edge) => [edge.a, edge.b])])
+    : null;
+  const visibleNodes = visibleSlugs
+    ? nodes.filter((node) => visibleSlugs.has(node.slug))
+    : nodes;
+
+  return {
+    layer,
+    focus,
+    nodes: visibleNodes,
+    edges: visibleEdges,
+    edgeCount: visibleEdges.length,
+    nodeCount: visibleNodes.length,
+  };
 }

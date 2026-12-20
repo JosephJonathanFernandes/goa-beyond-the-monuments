@@ -13,6 +13,11 @@ export function GET(request: NextRequest) {
     category: params.get("category"),
     taluka: params.get("taluka"),
     era: params.get("era"),
+    material: params.get("material"),
+    status: params.get("status"),
+    sort: params.get("sort"),
+    page: params.get("page"),
+    perPage: params.get("perPage"),
   });
   const body = JSON.stringify(payload, null, 2);
   const versionHeaders = apiVersionHeaders(body, payload.count);

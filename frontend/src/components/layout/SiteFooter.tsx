@@ -5,7 +5,9 @@ import { Container } from "@/components/ui/Container";
 const DISCOVERY_LINKS = [
   { href: "/explore", label: "Heritage Map" },
   { href: "/monuments", label: "Monument Dossiers" },
+  { href: "/liberation", label: "Liberation & Struggle" },
   { href: "/trails", label: "Field Trails" },
+  { href: "/materials", label: "Materials Index" },
   { href: "/timelines", label: "Historical Timelines" },
   { href: "/architecture", label: "Architecture & Craft" },
   { href: "/stories", label: "Stories & Comparisons" },
@@ -47,8 +49,9 @@ export function SiteFooter() {
                 silences that remain.
               </p>
               <p className="max-w-md border-l border-gold/40 pl-4 font-mono text-[10px] leading-relaxed text-shell/50">
-                No fabricated citations. No unattributed visuals. Drafts and AI summaries never
-                publish without human editorial review.
+                No fabricated citations. Every photograph is freely licensed and credited inline
+                (see <Link href="/credits" className="underline hover:text-gold">photo credits</Link>). Drafts and AI summaries
+                never publish without human editorial review.
               </p>
             </div>
 

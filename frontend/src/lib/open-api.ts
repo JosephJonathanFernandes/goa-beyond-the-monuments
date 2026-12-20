@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import {
   BASELINE_MONUMENTS,
+  CURATED_CLAIMS,
+  CURATED_SOURCES,
   type BaselineMonument,
 } from "@/lib/heritage-data";
 import { dossierToJson, referencedSources } from "@/lib/dossier-export";
@@ -115,4 +117,169 @@ export function monumentsListPayload(query: MonumentQuery) {
 /** Full single-monument record (same payload as the JSON download). */
 export function monumentPayload(m: BaselineMonument): unknown {
   return JSON.parse(dossierToJson(m)) as unknown;
+}
+
+export interface ClaimsQuery {
+  status?: string | null;
+  category?: string | null;
+  monument?: string | null;
+  relation?: string | null;
+  q?: string | null;
+}
+
+export function claimsPayload(query: ClaimsQuery) {
+  const q = (query.q ?? "").trim().toLowerCase();
+  const claims = CURATED_CLAIMS.filter((claim) => {
+    if (query.status && claim.verificationStatus !== query.status) return false;
+    if (query.category && claim.evidenceCategory !== query.category) return false;
+    if (query.monument && claim.monumentSlug !== query.monument) return false;
+    if (
+      query.relation &&
+      !claim.sourceLinks.some((link) => link.relation === query.relation)
+    ) {
+      return false;
+    }
+    if (!q) return true;
+    return (
+      claim.claimIdentifier.toLowerCase().includes(q) ||
+      claim.claimText.toLowerCase().includes(q) ||
+      claim.epistemicNote.toLowerCase().includes(q)
+    );
+  }).map((claim) => ({
+    ...claim,
+    dossierUrl: claim.monumentSlug
+      ? absoluteUrl(`/monuments/${claim.monumentSlug}/evidence#${claim.claimIdentifier}`)
+      : null,
+    registryUrl: absoluteUrl(`/sources?claim=${claim.claimIdentifier}`),
+  }));
+
+  return {
+    count: claims.length,
+    total: CURATED_CLAIMS.length,
+    filters: {
+      status: query.status ?? null,
+      category: query.category ?? null,
+      monument: query.monument ?? null,
+      relation: query.relation ?? null,
+      q: query.q ?? null,
+    },
+    claims,
+  };
+}
+
+export function sourcesPayload() {
+  const byCode = new Map<string, { claims: string[]; monuments: string[] }>();
+  for (const claim of CURATED_CLAIMS) {
+    for (const link of claim.sourceLinks) {
+      const entry = byCode.get(link.sourceCode) ?? { claims: [], monuments: [] };
+      if (!entry.claims.includes(claim.claimIdentifier)) {
+        entry.claims.push(claim.claimIdentifier);
+      }
+      if (claim.monumentSlug && !entry.monuments.includes(claim.monumentSlug)) {
+        entry.monuments.push(claim.monumentSlug);
+      }
+      byCode.set(link.sourceCode, entry);
+    }
+  }
+
+  return {
+    count: CURATED_SOURCES.length,
+    sources: CURATED_SOURCES.map((source) => {
+      const usage = byCode.get(source.sourceCode) ?? { claims: [], monuments: [] };
+      return {
+        ...source,
+        citedByClaims: usage.claims,
+        citedByMonuments: usage.monuments,
+        registryUrl: absoluteUrl(`/sources#src-${source.sourceCode}`),
+      };
+    }),
+  };
+}
+
+export function materialsPayload() {
+  const byMaterial = new Map<string, string[]>();
+  for (const monument of BASELINE_MONUMENTS) {
+    for (const material of monument.primaryMaterials) {
+      const list = byMaterial.get(material) ?? [];
+      list.push(monument.slug);
+      byMaterial.set(material, list);
+    }
+  }
+
+  return {
+    count: byMaterial.size,
+    materials: [...byMaterial.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([material, slugs]) => ({
+        material,
+        monuments: slugs,
+        count: slugs.length,
+        indexUrl: absoluteUrl(
+          `/materials#${material.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`
+        ),
+      })),
+  };
+}
+
+export interface GraphQuery {
+  layer?: string | null;
+}
+
+export function graphPayload(query: GraphQuery) {
+  const layer = query.layer ?? "related";
+  const nodes = BASELINE_MONUMENTS.map((m) => ({
+    slug: m.slug,
+    name: m.name,
+    plateNumber: m.plateNumber,
+    category: m.category,
+    eraTag: m.eraTag,
+    latitude: m.latitude,
+    longitude: m.longitude,
+    claims: m.claims.length,
+    url: absoluteUrl(`/monuments/${m.slug}`),
+  }));
+
+  const edges: Array<{ a: string; b: string; label: string }> = [];
+  const seen = new Set<string>();
+  const add = (a: string, b: string, label: string) => {
+    if (a === b) return;
+    const key = [a, b].sort().join("|");
+    if (seen.has(key)) return;
+    seen.add(key);
+    edges.push({ a, b, label });
+  };
+
+  if (layer === "related") {
+    for (const m of BASELINE_MONUMENTS) {
+      for (const rel of m.relatedMonuments) add(m.slug, rel.relatedSlug, rel.relationshipType);
+    }
+  } else if (layer === "era") {
+    const byEra = new Map<string, BaselineMonument[]>();
+    for (const m of BASELINE_MONUMENTS) {
+      const list = byEra.get(m.eraTag) ?? [];
+      list.push(m);
+      byEra.set(m.eraTag, list);
+    }
+    for (const [era, list] of byEra) {
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) add(list[i].slug, list[j].slug, era);
+      }
+    }
+  } else if (layer === "sources") {
+    const bySource = new Map<string, BaselineMonument[]>();
+    for (const m of BASELINE_MONUMENTS) {
+      for (const source of referencedSources(m)) {
+        const list = bySource.get(source.sourceCode) ?? [];
+        list.push(m);
+        bySource.set(source.sourceCode, list);
+      }
+    }
+    for (const [code, list] of bySource) {
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) add(list[i].slug, list[j].slug, code);
+      }
+    }
+  }
+
+  return { layer, nodes, edges, edgeCount: edges.length };
 }

@@ -10,6 +10,7 @@ const STATIC_ROUTES: Array<{
 }> = [
   { path: "/", priority: 1, changeFrequency: "monthly" },
   { path: "/monuments", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/liberation", priority: 0.9, changeFrequency: "monthly" },
   { path: "/explore", priority: 0.9, changeFrequency: "monthly" },
   { path: "/timelines", priority: 0.7, changeFrequency: "yearly" },
   { path: "/architecture", priority: 0.7, changeFrequency: "yearly" },
@@ -21,6 +22,8 @@ const STATIC_ROUTES: Array<{
   { path: "/library", priority: 0.4, changeFrequency: "monthly" },
   { path: "/api", priority: 0.5, changeFrequency: "monthly" },
   { path: "/trails", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/materials", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/credits", priority: 0.4, changeFrequency: "yearly" },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -36,13 +39,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }));
 
-  const dossierEntries: MetadataRoute.Sitemap = BASELINE_MONUMENTS.map(
-    (monument) => ({
+  const dossierEntries: MetadataRoute.Sitemap = BASELINE_MONUMENTS.flatMap(
+    (monument) => [
+    {
       url: absoluteUrl(`/monuments/${monument.slug}`),
       lastModified,
-      changeFrequency: "yearly",
+      changeFrequency: "yearly" as const,
       priority: 0.8,
-    })
+    },
+    {
+      url: absoluteUrl(`/monuments/${monument.slug}/evidence`),
+      lastModified,
+      changeFrequency: "yearly" as const,
+      priority: 0.6,
+    },
+    ]
   );
 
   return [...staticEntries, ...dossierEntries];

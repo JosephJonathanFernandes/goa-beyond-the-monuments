@@ -48,6 +48,34 @@ const ENDPOINTS = [
       "One row per monument for spreadsheets and analysis tools: coordinates, verification status, and counts.",
     icon: FileSpreadsheet,
   },
+  {
+    method: "GET",
+    path: "/api/claims",
+    description:
+      "The claims registry with permalink URLs to each claim's dossier anchor. Filters: ?status=, ?category=, ?monument=, ?relation=, ?q=.",
+    icon: Braces,
+  },
+  {
+    method: "GET",
+    path: "/api/sources",
+    description:
+      "Curated sources, each annotated with the claims and monuments that cite it.",
+    icon: Database,
+  },
+  {
+    method: "GET",
+    path: "/api/materials",
+    description:
+      "Materials index: every recorded primary material with the dossiers that use it.",
+    icon: FileSpreadsheet,
+  },
+  {
+    method: "GET",
+    path: "/api/graph?layer=related",
+    description:
+      "The evidence network as data — nodes (placed by real coordinates) and edges by layer: related, sources, or era.",
+    icon: Braces,
+  },
 ] as const;
 
 const DATASET_JSON_LD = {

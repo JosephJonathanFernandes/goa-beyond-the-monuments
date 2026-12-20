@@ -10,6 +10,7 @@ import { useLibrary } from "@/lib/library";
 const PRIMARY_NAV = [
   { href: "/explore", label: "Explore" },
   { href: "/monuments", label: "Monuments" },
+  { href: "/liberation", label: "Liberation" },
   { href: "/timelines", label: "Timelines" },
   { href: "/architecture", label: "Architecture" },
   { href: "/stories", label: "Stories" },
@@ -148,19 +149,11 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 xl:hidden">
           <button
             type="button"
-            onClick={openSearch}
-            aria-label="Search the archive"
-            className="inline-flex h-10 w-10 items-center justify-center border border-hairline bg-shell text-ink transition-colors hover:border-forest hover:text-forest"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-10 w-10 items-center justify-center border border-hairline bg-shell text-ink transition-colors hover:border-forest"
+            className="inline-flex h-11 w-11 items-center justify-center border border-hairline bg-shell text-ink transition-colors hover:border-forest"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -181,7 +174,7 @@ export function SiteHeader() {
       {mobileOpen ? (
         <div
           id="mobile-navigation-drawer"
-          className="fixed inset-x-0 top-[4.5rem] z-40 h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-hairline bg-paper xl:hidden"
+          className="fixed inset-x-0 top-[5.875rem] z-40 h-[calc(100dvh-5.875rem)] overflow-y-auto border-t border-hairline bg-paper xl:hidden"
         >
           <Container className="flex flex-col gap-6 py-8">
             <button

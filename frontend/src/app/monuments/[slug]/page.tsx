@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, Compass, MapPin, Navigation, ShieldAlert, Sparkles } from "lucide-react";
-import { ArchitecturalAnnotator } from "@/components/architecture/ArchitecturalAnnotator";
-import { BeforeAfterSlider } from "@/components/immersive/BeforeAfterSlider";
+import { ArrowLeft, ArrowRight, BookOpen, Compass, MapPin, Sparkles } from "lucide-react";
 import { BookmarkButton } from "@/components/monuments/BookmarkButton";
-import { ClaimCiteButton } from "@/components/monuments/ClaimCiteButton";
-import { DossierActions } from "@/components/monuments/DossierActions";
-import { DossierExport } from "@/components/monuments/DossierExport";
-import { DossierMap } from "@/components/monuments/DossierMap";
+import { DossierActionsMenu } from "@/components/monuments/DossierActionsMenu";
 import { DossierTimeline } from "@/components/monuments/DossierTimeline";
 import { DossierShortcuts } from "@/components/monuments/DossierShortcuts";
 import { DossierStickyBar } from "@/components/monuments/DossierStickyBar";
@@ -16,20 +11,21 @@ import { DossierToc } from "@/components/monuments/DossierToc";
 import { ReaderPrefsControls } from "@/components/ui/ReaderPrefs";
 import { ListenDossier } from "@/components/monuments/ListenDossier";
 import { RecordVisit } from "@/components/monuments/RecordVisit";
+import { ReadingProgressTracker } from "@/components/monuments/ReadingProgressTracker";
 import { ResearchNotes } from "@/components/monuments/ResearchNotes";
+import { VisitedButton } from "@/components/monuments/VisitedButton";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { CreditedPhoto } from "@/components/ui/CreditedPhoto";
+import { MONUMENT_PHOTOS, photoUrl } from "@/lib/photos";
 import { ArchivalFrame } from "@/components/ui/ArchivalFrame";
 import { Breadcrumbs, breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import {
   BASELINE_MONUMENTS,
-  BEFORE_AFTER_COMPARISONS,
   CURATED_CLAIMS,
-  CURATED_SOURCES,
   HISTORICAL_ERAS,
 } from "@/lib/heritage-data";
-import { dossierToJson, dossierToMarkdown } from "@/lib/dossier-export";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 // Dossiers render from server params; blocking navigation here is expected.
@@ -111,10 +107,6 @@ export default async function MonumentDossierPage({
   if (!monument) {
     notFound();
   }
-  const transformationStudy = BEFORE_AFTER_COMPARISONS.find(
-    (c) => c.monumentSlug === monument.slug
-  );
-
   const index = BASELINE_MONUMENTS.findIndex((m) => m.slug === monument.slug);
   const previous = index > 0 ? BASELINE_MONUMENTS[index - 1] : null;
   const next =
@@ -139,17 +131,6 @@ export default async function MonumentDossierPage({
   const sourceCount = new Set(
     monument.claims.flatMap((claim) => claim.sourceCodes)
   ).size;
-  const relatedSites = monument.relatedMonuments
-    .map((rel) => BASELINE_MONUMENTS.find((m) => m.slug === rel.relatedSlug))
-    .filter((m): m is NonNullable<typeof m> => Boolean(m))
-    .map((m) => ({
-      slug: m.slug,
-      name: m.name,
-      plateNumber: m.plateNumber,
-      category: m.category,
-      latitude: m.latitude,
-      longitude: m.longitude,
-    }));
   const claimStatusCounts = monument.claims.reduce<Record<string, number>>(
     (acc, claim) => {
       acc[claim.verificationStatus] = (acc[claim.verificationStatus] ?? 0) + 1;
@@ -157,15 +138,14 @@ export default async function MonumentDossierPage({
     },
     {}
   );
+  const photoCredit = MONUMENT_PHOTOS[monument.slug];
+  const evidenceUrl = `/monuments/${monument.slug}/evidence`;
   const tocItems = [
     { id: "overview", label: "Overview" },
-    { id: "significance", label: "Significance" },
+    { id: "story", label: "The story" },
     { id: "timeline", label: "Timeline" },
-    { id: "architecture", label: "Architecture" },
     { id: "evidence", label: "Evidence" },
-    { id: "gaps", label: "Gaps & links" },
     { id: "notes", label: "Your notes" },
-    { id: "export", label: "Export" },
   ];
 
   const dossierJsonLd = {
@@ -175,7 +155,7 @@ export default async function MonumentDossierPage({
     alternateName: `${monument.name} (${monument.plateNumber})`,
     description: monument.summary,
     url: absoluteUrl(`/monuments/${monument.slug}`),
-    image: absoluteUrl("/opengraph-image"),
+    image: photoCredit ? photoUrl(photoCredit, 1200) : absoluteUrl("/opengraph-image"),
     identifier: monument.plateNumber,
     isAccessibleForFree: true,
     touristType: ["Heritage traveller", "Researcher", "Student"],
@@ -206,6 +186,10 @@ export default async function MonumentDossierPage({
   return (
     <div>
       <RecordVisit slug={monument.slug} />
+      <ReadingProgressTracker
+        slug={monument.slug}
+        sectionIds={tocItems.map((item) => item.id)}
+      />
       <DossierShortcuts previousSlug={previous?.slug ?? null} nextSlug={next?.slug ?? null} />
       <DossierStickyBar
         slug={monument.slug}
@@ -221,7 +205,7 @@ export default async function MonumentDossierPage({
       />
       <JsonLd data={dossierJsonLd} />
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
-      <section className="relative overflow-hidden border-b border-forest-deep bg-forest text-shell">
+      <section id="dossier-hero" className="relative overflow-hidden border-b border-forest-deep bg-forest text-shell">
         <div className="absolute inset-0 opacity-[0.05] azulejo" aria-hidden="true" />
         <div
           className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold/10 blur-3xl"
@@ -232,35 +216,8 @@ export default async function MonumentDossierPage({
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-paper/15 pb-4">
             <Breadcrumbs items={crumbs} tone="dark" />
             <div className="flex flex-wrap items-center gap-2.5">
-              <DossierActions
-                name={monument.name}
-                slug={monument.slug}
-                plateNumber={monument.plateNumber}
-              />
-              <Link
-                href={`/assistant?monument=${monument.slug}`}
-                className="inline-flex items-center gap-1.5 border border-gold/40 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-gold transition-colors hover:bg-gold hover:text-forest-void"
-              >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Ask the assistant
-              </Link>
-              <Link
-                href={`/explore?site=${monument.slug}`}
-                className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
-              >
-                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                View on map
-              </Link>
-              <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${monument.latitude},${monument.longitude}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
-              >
-                <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
-                Directions
-              </a>
               <BookmarkButton slug={monument.slug} name={monument.name} tone="dark" />
+              <VisitedButton slug={monument.slug} name={monument.name} />
               <ListenDossier
                 title={`${monument.name}. ${monument.plateNumber}, ${monument.category}, ${monument.taluka} Taluka.`}
                 paragraphs={[
@@ -269,6 +226,18 @@ export default async function MonumentDossierPage({
                   `Cultural significance. ${monument.culturalSignificance}`,
                   `Conservation. ${monument.conservationStatus}`,
                 ]}
+              />
+              <Link
+                href={`/explore?site=${monument.slug}`}
+                className="inline-flex items-center gap-1.5 border border-paper/25 px-3 py-1.5 min-h-11 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/75 transition-colors hover:border-gold hover:text-gold"
+              >
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                View on map
+              </Link>
+              <DossierActionsMenu
+                name={monument.name}
+                slug={monument.slug}
+                plateNumber={monument.plateNumber}
               />
             </div>
           </div>
@@ -298,25 +267,34 @@ export default async function MonumentDossierPage({
 
               <div className="flex flex-wrap gap-2">
                 {monument.primaryMaterials.map((mat) => (
-                  <span
+                  <Link
                     key={mat}
-                    className="border border-paper/20 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-shell/60"
+                    href={`/materials#${mat.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
+                    title={`All dossiers recording ${mat}`}
+                    className="border border-paper/20 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-shell/60 transition-colors hover:border-gold hover:text-gold"
                   >
                     {mat}
-                  </span>
+                  </Link>
                 ))}
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <ArchivalFrame
-                plateNumber={monument.plateNumber}
-                title={monument.name}
-                caption={monument.archivalVisualLabel}
-                coordinates={monument.coordinatesLabel}
-                variant={getFrameVariant(monument.category)}
-                dark
-              />
+              {photoCredit ? (
+                <CreditedPhoto credit={photoCredit} priority className="aspect-[4/3]" />
+              ) : (
+                <ArchivalFrame
+                  plateNumber={monument.plateNumber}
+                  title={monument.name}
+                  caption={monument.archivalVisualLabel}
+                  coordinates={monument.coordinatesLabel}
+                  variant={getFrameVariant(monument.category)}
+                  dark
+                />
+              )}
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-shell/60">
+                {monument.coordinatesLabel}
+              </p>
             </div>
           </div>
         </Container>
@@ -353,56 +331,29 @@ export default async function MonumentDossierPage({
             </p>
           </section>
 
-          <section id="significance" className="grid scroll-mt-28 gap-6 md:grid-cols-2">
-          <div className="border border-hairline bg-paper p-7">
-            <h2 className="font-serif text-2xl font-semibold text-ink">
-              Cultural Significance
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              {monument.culturalSignificance}
-            </p>
-          </div>
-
-          <div className="border border-hairline bg-paper p-7">
-            <h2 className="font-serif text-2xl font-semibold text-ink">
-              Religious &amp; Social Context
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              {monument.religiousSocialContext}
-            </p>
-          </div>
-
-          <div className="border border-hairline bg-paper p-7">
-            <h2 className="font-serif text-2xl font-semibold text-ink">
-              Historical Transformations
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              {monument.historicalTransformations}
-            </p>
-          </div>
-
-          <div className="border border-hairline bg-paper p-7">
-            <h2 className="font-serif text-2xl font-semibold text-ink">
-              Conservation &amp; Legal Protection
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              {monument.conservationStatus}
-            </p>
-            <p className="mt-3 border-t border-hairline pt-3 font-mono text-xs text-forest">
-              {monument.citationStatus}
-            </p>
-          </div>
-        </section>
-
-        {/* Optional Before-and-After Transformation Comparison */}
-        {transformationStudy ? (
-          <section className="flex flex-col gap-4">
-            <h2 className="font-serif text-3xl font-semibold text-ink">
-              Visual Transformation Comparison
-            </h2>
-            <BeforeAfterSlider comparison={transformationStudy} />
+          {/* The story — concise by design; depth lives on the Evidence page. */}
+          <section id="story" className="flex scroll-mt-28 flex-col gap-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-serif text-3xl font-semibold text-ink">The story, briefly</h2>
+              <Link href={`${evidenceUrl}#story`} className="font-mono text-[10px] uppercase tracking-[0.12em] text-forest hover:text-terracotta hover:underline">
+                Read the full account →
+              </Link>
+            </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              <div className="border border-hairline bg-paper p-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-terracotta">Why it matters</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-muted">{monument.culturalSignificance}</p>
+              </div>
+              <div className="border border-hairline bg-paper p-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-terracotta">Living context</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-muted">{monument.religiousSocialContext}</p>
+              </div>
+              <div className="border border-hairline bg-paper p-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-terracotta">Protected today</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-muted">{monument.conservationStatus}</p>
+              </div>
+            </div>
           </section>
-        ) : null}
 
         {/* Chronological Timeline */}
         <section id="timeline" className="flex scroll-mt-28 flex-col gap-5">
@@ -415,235 +366,85 @@ export default async function MonumentDossierPage({
           />
         </section>
 
-        {/* Interactive Architectural Exploration */}
-        <section id="architecture" className="flex scroll-mt-28 flex-col gap-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-serif text-3xl font-semibold text-ink">
-              Architectural Characteristics &amp; Structural Annotations
-            </h2>
-            <span className="font-mono text-xs text-forest">{monument.architecturalStyle}</span>
-          </div>
-          <ArchitecturalAnnotator
-            title={monument.name}
-            plateNumber={monument.plateNumber}
-            variant={getFrameVariant(monument.category)}
-            elements={monument.architecturalElements}
-          />
-        </section>
-
-        {/* Claim Provenance & Sources */}
+        {/* Evidence summary — the depth lives on the Evidence page. */}
         <section id="evidence" className="flex scroll-mt-28 flex-col gap-5">
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-terracotta" aria-hidden="true" />
-            <h2 className="font-serif text-3xl font-semibold text-ink">
-              Evidence &amp; Claim Provenance
+            <h2 className="font-serif text-3xl font-semibold text-ink">The evidence, at a glance</h2>
+          </div>
+          <div className="border border-hairline bg-paper p-6 sm:p-7">
+            <p aria-live="polite" className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+              {monument.claims.length} claims · {sourceCount} sources
+              {Object.entries(claimStatusCounts)
+                .map(([status, count]) => ` · ${count} ${status.replaceAll("_", " ")}`)
+                .join("")}
+            </p>
+            <div className="mt-4 flex h-2.5 w-full overflow-hidden border border-hairline bg-ivory print:hidden" role="img" aria-label={`Claim status distribution: ${Object.entries(claimStatusCounts).map(([status, count]) => `${count} ${STATUS_SWATCH[status]?.label ?? status}`).join(", ")}`}>
+              {Object.entries(claimStatusCounts).map(([status, count]) => (
+                <span key={status} style={{ width: `${(count / monument.claims.length) * 100}%`, backgroundColor: STATUS_SWATCH[status]?.color ?? "#8a8272" }} />
+              ))}
+            </div>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted">
+              Every claim in this dossier — with its sources, relations, review dates, and research gaps —
+              lives on the dedicated Evidence page. Open it only when you want the receipts.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link href={evidenceUrl} className="inline-flex min-h-11 items-center gap-1.5 bg-forest px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:bg-forest-deep">
+                Open the Evidence page
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link href={`/assistant?monument=${monument.slug}`} className="inline-flex min-h-11 items-center gap-1.5 border border-forest/30 bg-ivory px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-forest transition-colors hover:bg-forest hover:text-paper">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Ask the assistant
+              </Link>
+              <BookOpen className="sr-only" aria-hidden="true" />
+            </div>
+          </div>
+        </section>
+
+        {/* Going deeper — a short, honest menu instead of a wall of sections. */}
+        <section aria-labelledby="deeper-title" className="flex flex-col gap-4">
+          <h2 id="deeper-title" className="font-serif text-3xl font-semibold text-ink">Go deeper, only if you want to</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Link href={`${evidenceUrl}#architecture`} className="group border border-hairline bg-paper p-5 transition-colors hover:border-forest">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-terracotta">Architecture</p>
+              <p className="mt-2 font-serif text-xl font-semibold text-ink group-hover:text-terracotta">Annotated structure &amp; materials</p>
+              <p className="mt-1 text-xs text-ink-muted">{monument.architecturalStyle}</p>
+            </Link>
+            <Link href={`${evidenceUrl}#evidence`} className="group border border-hairline bg-paper p-5 transition-colors hover:border-forest">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-terracotta">Evidence &amp; claims</p>
+              <p className="mt-2 font-serif text-xl font-semibold text-ink group-hover:text-terracotta">Sources, relations &amp; gaps</p>
+              <p className="mt-1 text-xs text-ink-muted">{monument.claims.length} claims · {sourceCount} sources</p>
+            </Link>
+            <Link href={`${evidenceUrl}#export`} className="group border border-hairline bg-paper p-5 transition-colors hover:border-forest">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-terracotta">Take it with you</p>
+              <p className="mt-2 font-serif text-xl font-semibold text-ink group-hover:text-terracotta">Exports, notes &amp; print</p>
+              <p className="mt-1 text-xs text-ink-muted">Markdown · JSON · private notes</p>
+            </Link>
+          </div>
+        </section>
+
+        {/* Connected sites — compact */}
+        {monument.relatedMonuments.length > 0 ? (
+          <section aria-labelledby="related-title" className="flex flex-col gap-4 border-t border-hairline pt-8">
+            <h2 id="related-title" className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-forest">
+              <Compass className="h-4 w-4 text-terracotta" aria-hidden="true" />
+              Connected heritage sites
             </h2>
-          </div>
-          <p aria-live="polite" className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
-            {monument.claims.length} claims · {sourceCount} sources
-            {Object.entries(claimStatusCounts)
-              .map(([status, count]) => ` · ${count} ${status.replaceAll("_", " ")}`)
-              .join("")}
-          </p>
-          <div className="flex flex-col gap-2 print:hidden">
-            <div
-              className="flex h-2.5 w-full overflow-hidden border border-hairline bg-ivory"
-              role="img"
-              aria-label={`Claim status distribution: ${Object.entries(claimStatusCounts)
-                .map(([status, count]) => `${count} ${STATUS_SWATCH[status]?.label ?? status}`)
-                .join(", ")}`}
-            >
-              {Object.entries(claimStatusCounts).map(([status, count]) => (
-                <span
-                  key={status}
-                  style={{
-                    width: `${(count / monument.claims.length) * 100}%`,
-                    backgroundColor: STATUS_SWATCH[status]?.color ?? "#8a8272",
-                  }}
-                />
+            <div className="flex flex-wrap gap-2">
+              {monument.relatedMonuments.map((rel) => (
+                <span key={rel.relatedSlug} className="inline-flex items-center gap-2 border border-hairline bg-paper py-1 pl-3 pr-1">
+                  <Link href={`/monuments/${rel.relatedSlug}`} className="font-serif text-base font-semibold text-ink hover:text-terracotta hover:underline">
+                    {rel.relatedName}
+                  </Link>
+                  <Link href={`/monuments?compare=${monument.slug},${rel.relatedSlug}`} className="bg-ivory px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-terracotta transition-colors hover:bg-terracotta hover:text-paper" aria-label={`Compare ${monument.name} with ${rel.relatedName}`}>
+                    Compare
+                  </Link>
+                </span>
               ))}
             </div>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1">
-              {Object.entries(claimStatusCounts).map(([status, count]) => (
-                <li
-                  key={status}
-                  className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="inline-block h-2 w-2"
-                    style={{ backgroundColor: STATUS_SWATCH[status]?.color ?? "#8a8272" }}
-                  />
-                  {STATUS_SWATCH[status]?.label ?? status} · {count}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="grid gap-6">
-            {monument.claims.map((claim) => {
-              const linkedSources = CURATED_SOURCES.filter((s) =>
-                claim.sourceCodes.includes(s.sourceCode)
-              );
-              const registryClaim = claimRegistry.get(claim.claimIdentifier);
-              return (
-                <article
-                  key={claim.claimIdentifier}
-                  className="flex flex-col gap-4 border border-hairline bg-paper p-6 sm:p-7"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-terracotta">
-                      <Link
-                        href={`/sources?claim=${claim.claimIdentifier}`}
-                        className="underline-offset-2 hover:underline"
-                        title={`Inspect ${claim.claimIdentifier} in the evidence registry`}
-                      >
-                        {claim.claimIdentifier}
-                      </Link>{" "}
-                      • {claim.evidenceCategory}
-                    </span>
-                    <span className="flex flex-wrap items-center gap-2">
-                      {registryClaim ? (
-                        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
-                          Reviewed {registryClaim.lastReviewedDate}
-                        </span>
-                      ) : null}
-                      <EvidenceBadge status={claim.verificationStatus} />
-                      <ClaimCiteButton
-                        citation={`${claim.claimIdentifier} (${claim.evidenceCategory}; ${STATUS_SWATCH[claim.verificationStatus]?.label ?? claim.verificationStatus}). ${claim.claimText} — ${monument.name}, ${SITE_NAME}, ${monument.plateNumber}. ${absoluteUrl(`/monuments/${monument.slug}#evidence`)}`}
-                      />
-                    </span>
-                  </div>
-                  <p className="font-serif text-xl leading-snug text-ink">{claim.claimText}</p>
-                  <p className="font-mono text-xs text-forest">{claim.epistemicNote}</p>
-
-                  {linkedSources.length > 0 ? (
-                    <div className="border-t border-hairline pt-4">
-                      <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-                        Linked Institutional &amp; Scholarly References
-                      </p>
-                      <ul className="grid gap-2 sm:grid-cols-2">
-                        {linkedSources.map((src) => {
-                          const link = registryClaim?.sourceLinks.find(
-                            (candidate) => candidate.sourceCode === src.sourceCode
-                          );
-                          return (
-                            <li
-                              key={src.sourceCode}
-                              className="border border-hairline bg-ivory p-3 text-xs"
-                            >
-                              <Link
-                                href={`/sources#src-${src.sourceCode}`}
-                                className="group/src block"
-                              >
-                                <span className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="font-mono text-[11px] text-terracotta group-hover/src:underline">
-                                    {src.sourceCode}
-                                  </span>
-                                  {link ? (
-                                    <span
-                                      className={`border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${
-                                        link.relation === "conflicts"
-                                          ? "border-terracotta/50 bg-terracotta/10 text-terracotta"
-                                          : link.relation === "supports"
-                                            ? "border-forest/30 bg-forest/[0.07] text-forest"
-                                            : "border-gold/50 bg-gold/[0.12] text-ink"
-                                      }`}
-                                    >
-                                      {link.relation}
-                                      {link.pageReference
-                                        ? ` · ${link.pageReference}`
-                                        : ""}
-                                    </span>
-                                  ) : null}
-                                </span>
-                                <span className="mt-1 block font-semibold text-ink">
-                                  {src.title}
-                                </span>
-                                <span className="block text-ink-muted">
-                                  {src.authorOrInstitution} ({src.publicationDate})
-                                </span>
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ) : null}
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Known Research Gaps & Related Monuments */}
-        <section id="gaps" className="grid scroll-mt-28 gap-6 lg:grid-cols-12">
-          <div className="border border-hairline bg-linen/70 p-6 lg:col-span-6">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-terracotta">
-              <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-              Known Evidence &amp; Research Gaps
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-ink">{monument.knownResearchGaps}</p>
-          </div>
-
-          <div className="border border-hairline bg-paper p-6 lg:col-span-6">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-forest">
-              <Compass className="h-4 w-4" aria-hidden="true" />
-              Connected Heritage Sites
-            </div>
-            {monument.relatedMonuments.length === 0 ? (
-              <p className="mt-3 text-sm text-ink-muted">
-                Additional regional and thematic links will populate as Phase 4 historical
-                relationships expand.
-              </p>
-            ) : (
-              <div className="mt-3 flex flex-col gap-3">
-                {monument.relatedMonuments.map((rel) => {
-                  const other = BASELINE_MONUMENTS.find((m) => m.slug === rel.relatedSlug);
-                  const ownSources = new Set(monument.claims.flatMap((c) => c.sourceCodes));
-                  const sharedSources = other
-                    ? [...new Set(other.claims.flatMap((c) => c.sourceCodes))].filter((code) =>
-                        ownSources.has(code)
-                      )
-                    : [];
-                  return (
-                    <div
-                      key={rel.relatedSlug}
-                      className="group flex items-center justify-between gap-4 border border-hairline bg-ivory p-3.5 transition-colors hover:border-forest"
-                    >
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-terracotta">
-                          {rel.relationshipType}
-                        </span>
-                        <p className="font-serif text-lg font-semibold text-ink">
-                          <Link href={`/monuments/${rel.relatedSlug}`} className="hover:text-terracotta hover:underline">
-                            {rel.relatedName}
-                          </Link>
-                        </p>
-                        <p className="text-xs text-ink-muted">{rel.description}</p>
-                        {sharedSources.length > 0 ? (
-                          <p className="mt-1 font-mono text-[10px] text-forest">
-                            Shared sources: {sharedSources.join(", ")}
-                          </p>
-                        ) : null}
-                        <Link
-                          href={`/monuments?compare=${monument.slug},${rel.relatedSlug}`}
-                          className="mt-2 inline-block font-mono text-[10px] uppercase tracking-[0.1em] text-terracotta hover:underline"
-                        >
-                          Compare side-by-side →
-                        </Link>
-                      </div>
-                      <ArrowRight
-                        className="h-4 w-4 shrink-0 text-forest transition-transform group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            <DossierMap monument={monument} related={relatedSites} />
-          </div>
-        </section>
+          </section>
+        ) : null}
 
         {/* Private research notes (this device only) */}
         <div id="notes" className="scroll-mt-28">
@@ -693,27 +494,14 @@ export default async function MonumentDossierPage({
             </aside>
           </div>
 
-        {/* Research export */}
-        <div id="export" className="scroll-mt-28">
-        <DossierExport
-          files={[
-            {
-              label: "Markdown",
-              description: "A readable, citation-friendly document.",
-              filename: `${monument.slug}.md`,
-              contents: dossierToMarkdown(monument),
-              mime: "text/markdown",
-            },
-            {
-              label: "JSON",
-              description: "Structured fields plus the resolved source records.",
-              filename: `${monument.slug}.json`,
-              contents: dossierToJson(monument),
-              mime: "application/json",
-            },
-          ]}
-        />
-        </div>
+        {/* Deep-dive invite only — downloads live on the Evidence page. */}
+        <p className="border border-dashed border-hairline bg-paper/60 px-5 py-4 text-sm leading-relaxed text-ink-muted">
+          Want the full record — annotated architecture, every claim with its sources, research gaps,
+          the transformation comparison, and Markdown/JSON downloads?{" "}
+          <Link href={evidenceUrl} className="font-semibold text-forest underline hover:text-terracotta">
+            Continue to the Evidence page →
+          </Link>
+        </p>
 
         {/* Plate navigation */}
         <nav

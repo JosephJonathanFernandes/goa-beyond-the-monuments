@@ -27,7 +27,11 @@ export default function SourcesPage() {
         eyebrow="The evidence room · Provenance"
         title="Sources, Archives & Provenance Registry"
         description="Rather than hiding scholarship behind a simplistic numeric reliability score, every claim records its exact evidence class, verification status, supporting or contextualizing references, and review date."
-        meta={["07 evidence classes", "07 registered sources", "Every claim traceable"]}
+        meta={[
+          "07 evidence classes",
+          `${String(CURATED_SOURCES.length).padStart(2, "0")} registered sources`,
+          "Every claim traceable",
+        ]}
       />
       <div className="bg-ivory py-14">
         <Container className="flex flex-col gap-16">

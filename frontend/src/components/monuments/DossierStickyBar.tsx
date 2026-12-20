@@ -31,18 +31,20 @@ export function DossierStickyBar({
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    function onScroll() {
-      setVisible(window.scrollY > 640);
-    }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const hero = document.getElementById("dossier-hero");
+    if (!hero) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { threshold: 0 }
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
   }, []);
 
   return (
     <div
       aria-hidden={!visible}
-      className={`fixed inset-x-0 top-[4.5rem] z-30 border-b border-hairline bg-paper/95 shadow-sm backdrop-blur-md transition-transform duration-300 print:hidden ${
+      className={`fixed inset-x-0 top-[5.875rem] z-30 hidden border-b border-hairline bg-paper/95 shadow-sm backdrop-blur-md transition-transform duration-300 print:hidden md:block ${
         visible ? "translate-y-0" : "pointer-events-none -translate-y-[110%]"
       }`}
     >

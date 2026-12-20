@@ -70,6 +70,14 @@ const PAGES: AtlasItem[] = [
     href: "/monuments",
   },
   {
+    id: "page-liberation",
+    kind: "page",
+    label: "Goa Liberation & Struggle History",
+    meta: "1946–1961 resistance, Operation Vijay, statehood",
+    keywords: "liberation struggle independence operation vijay 1961 satyagraha opinion poll statehood freedom",
+    href: "/liberation",
+  },
+  {
     id: "page-timelines",
     kind: "page",
     label: "Historical Timelines",
@@ -149,6 +157,14 @@ const PAGES: AtlasItem[] = [
     keywords: "trails itinerary route walk visit plan field trip",
     href: "/trails",
   },
+  {
+    id: "page-materials",
+    kind: "page",
+    label: "Materials Index",
+    meta: "Which dossiers record each building material",
+    keywords: "materials laterite basalt lime shell stone index workshop",
+    href: "/materials",
+  },
 ];
 
 const MONUMENT_ITEMS: AtlasItem[] = BASELINE_MONUMENTS.map((m) => ({
@@ -188,7 +204,7 @@ const CLAIM_ITEMS: AtlasItem[] = CURATED_CLAIMS.map((claim) => {
     label: `${claim.claimIdentifier} — ${monument?.name ?? "Goa corpus"}`,
     meta: claim.claimText,
     keywords: `${claim.evidenceCategory} ${claim.verificationStatus} ${claim.epistemicNote} ${claim.sourceLinks.map((l) => l.sourceCode).join(" ")}`,
-    href: monument ? `/monuments/${monument.slug}#evidence` : "/sources",
+    href: monument ? `/monuments/${monument.slug}/evidence` : "/sources",
   };
 });
 
@@ -210,7 +226,7 @@ const ELEMENT_ITEMS: AtlasItem[] = BASELINE_MONUMENTS.flatMap((monument) =>
     label: element.elementName,
     meta: `${monument.name} • ${element.style}`,
     keywords: `${element.materials.join(" ")} ${element.structuralRole} ${element.description}`,
-    href: `/monuments/${monument.slug}#architecture`,
+    href: `/monuments/${monument.slug}/evidence#architecture`,
   }))
 );
 

@@ -3,6 +3,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- Shareable directory state is read from the URL after mount so /monuments stays statically prerendered (see "Deep links" in the README). */
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   Check,
@@ -22,6 +23,7 @@ import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import { BookmarkButton } from "@/components/monuments/BookmarkButton";
 import { copyText, downloadTextFile } from "@/lib/clipboard";
 import { useLibrary } from "@/lib/library";
+import { MONUMENT_PHOTOS, photoUrl } from "@/lib/photos";
 import {
   COMPARISON_FIELDS,
   comparisonToCsv,
@@ -381,12 +383,28 @@ export function MonumentDirectoryClient() {
             return (
               <article
                 key={monument.slug}
-                className={`flex flex-col justify-between gap-4 border bg-paper p-6 transition-colors ${
+                className={`flex flex-col overflow-hidden border bg-paper transition-colors ${
                   selected
                     ? "border-terracotta ring-1 ring-terracotta/25"
                     : "border-hairline hover:border-forest/50"
                 }`}
               >
+                {MONUMENT_PHOTOS[monument.slug] ? (
+                  <Link href={`/monuments/${monument.slug}`} className="relative block aspect-[16/8] w-full overflow-hidden bg-linen" aria-label={`${monument.name} — ${MONUMENT_PHOTOS[monument.slug].caption}`}>
+                    <Image
+                      src={photoUrl(MONUMENT_PHOTOS[monument.slug], 900)}
+                      alt={MONUMENT_PHOTOS[monument.slug].caption}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-500 hover:scale-[1.03]"
+                      unoptimized
+                    />
+                    <span className="absolute bottom-2 right-2 bg-forest-deep/85 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.1em] text-shell/85">
+                      Photo: {MONUMENT_PHOTOS[monument.slug].author} · {MONUMENT_PHOTOS[monument.slug].license}
+                    </span>
+                  </Link>
+                ) : null}
+                <div className="flex flex-1 flex-col justify-between gap-4 p-6">
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-xs uppercase tracking-[0.14em] text-terracotta">
@@ -459,6 +477,7 @@ export function MonumentDirectoryClient() {
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
+                </div>
                 </div>
               </article>
             );

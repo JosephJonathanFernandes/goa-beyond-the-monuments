@@ -47,7 +47,10 @@ function claimHref(stmt: ApiGroundedStatement): string | null {
     (stmt.claim_identifier
       ? CURATED_CLAIMS.find((c) => c.claimIdentifier === stmt.claim_identifier)?.monumentSlug
       : undefined);
-  return slug ? `/monuments/${slug}#evidence` : null;
+  if (!slug) return null;
+  return stmt.claim_identifier
+    ? `/monuments/${slug}/evidence#${stmt.claim_identifier}`
+    : `/monuments/${slug}/evidence`;
 }
 
 function transcriptMarkdown(exchanges: Exchange[]): string {

@@ -1,12 +1,14 @@
 import {
   BASELINE_MONUMENTS,
   CURATED_CLAIMS,
+  CURATED_PERSPECTIVES,
   CURATED_SOURCES,
   HISTORICAL_ERAS,
   type BaselineMonument,
   type VerificationStatus,
 } from "@/lib/heritage-data";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { MONUMENT_PHOTOS, photoUrl } from "@/lib/photos";
 
 const VERIFICATION_LABEL: Record<VerificationStatus, string> = {
   verified: "Verified baseline",
@@ -65,6 +67,13 @@ export function dossierToMarkdown(monument: BaselineMonument): string {
   lines.push(`**Evidence status:** ${VERIFICATION_LABEL[monument.verificationStatus]}`);
   lines.push(`**Coordinates:** ${monument.coordinatesLabel}`);
   lines.push(`**Canonical URL:** ${url}`, "");
+  const credit = MONUMENT_PHOTOS[monument.slug];
+  if (credit) {
+    lines.push(
+      `**Photograph:** ${credit.caption} — Photo by ${credit.author}, ${credit.license} (${credit.licenseUrl}), via Wikimedia Commons: ${credit.sourceUrl}`,
+      ""
+    );
+  }
   lines.push(monument.summary, "");
 
   const prose: Array<[string, string]> = [
@@ -151,12 +160,23 @@ export function dossierToMarkdown(monument: BaselineMonument): string {
 
 /** Machine-readable dossier export for research pipelines. */
 export function dossierToJson(monument: BaselineMonument): string {
+  const credit = MONUMENT_PHOTOS[monument.slug];
   const payload = {
     site: SITE_NAME,
     canonicalUrl: absoluteUrl(`/monuments/${monument.slug}`),
     evidenceStatus: VERIFICATION_LABEL[monument.verificationStatus],
     monument,
     sources: referencedSources(monument),
+    photo: credit
+      ? {
+          url: photoUrl(credit, 1400),
+          author: credit.author,
+          license: credit.license,
+          licenseUrl: credit.licenseUrl,
+          sourceUrl: credit.sourceUrl,
+          caption: credit.caption,
+        }
+      : null,
   };
   return `${JSON.stringify(payload, null, 2)}\n`;
 }
@@ -191,6 +211,13 @@ export function datasetToJson(): string {
     claims: CURATED_CLAIMS,
     sources: CURATED_SOURCES,
     eras: HISTORICAL_ERAS,
+    liberation: {
+      url: absoluteUrl("/liberation"),
+      claims: CURATED_CLAIMS.filter(
+        (claim) => claim.claimIdentifier.startsWith("LIB-") || claim.claimIdentifier.startsWith("GAP-LIB-")
+      ),
+      perspective: CURATED_PERSPECTIVES.filter((item) => item.slug === "goa-liberation-struggle"),
+    },
   };
   return `${JSON.stringify(payload, null, 2)}\n`;
 }

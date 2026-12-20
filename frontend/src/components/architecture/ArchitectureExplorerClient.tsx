@@ -106,7 +106,7 @@ export function ArchitectureExplorerClient() {
           {examples.map((monument) => (
             <Link
               key={monument.slug}
-              href={`/monuments/${monument.slug}#architecture`}
+              href={`/monuments/${monument.slug}/evidence#architecture`}
               className="border border-hairline bg-ivory px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-forest transition-colors hover:border-forest hover:bg-forest hover:text-paper"
             >
               {monument.name}

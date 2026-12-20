@@ -16,12 +16,22 @@ export interface LibraryState {
   bookmarks: string[];
   recent: RecentItem[];
   notes: Record<string, string>;
+  /** Reading progress per dossier: furthest scroll fraction (0–1) and section id. */
+  progress: Record<string, { fraction: number; section: string }>;
+  /** Fieldwork checklist: monuments the visitor has personally visited. */
+  visited: string[];
 }
 
 const STORAGE_KEY = "goa-atlas:library:v1";
 const MAX_RECENT = 8;
 
-const EMPTY: LibraryState = { bookmarks: [], recent: [], notes: {} };
+const EMPTY: LibraryState = {
+  bookmarks: [],
+  recent: [],
+  notes: {},
+  progress: {},
+  visited: [],
+};
 
 let cachedRaw: string | null = null;
 let cachedState: LibraryState = EMPTY;
@@ -50,6 +60,13 @@ function parse(raw: string): LibraryState {
         parsed.notes && typeof parsed.notes === "object" && !Array.isArray(parsed.notes)
           ? parsed.notes
           : {},
+      progress:
+        parsed.progress &&
+        typeof parsed.progress === "object" &&
+        !Array.isArray(parsed.progress)
+          ? parsed.progress
+          : {},
+      visited: Array.isArray(parsed.visited) ? parsed.visited : [],
     };
   } catch {
     cachedState = EMPTY;
@@ -120,6 +137,35 @@ export function setNote(slug: string, text: string): void {
     delete notes[slug];
   }
   writeLibrary({ ...current, notes });
+}
+
+export function setProgress(
+  slug: string,
+  progress: { fraction: number; section: string }
+): void {
+  const current = getSnapshot();
+  const existing = current.progress[slug];
+  const fraction = Math.min(1, Math.max(0, progress.fraction));
+  // Only ever move forward; ignore sub-percent jitter to avoid write spam.
+  if (
+    existing &&
+    fraction < existing.fraction + 0.01 &&
+    progress.section === existing.section
+  ) {
+    return;
+  }
+  writeLibrary({
+    ...current,
+    progress: { ...current.progress, [slug]: { fraction, section: progress.section } },
+  });
+}
+
+export function toggleVisited(slug: string): void {
+  const current = getSnapshot();
+  const visited = current.visited.includes(slug)
+    ? current.visited.filter((s) => s !== slug)
+    : [...current.visited, slug];
+  writeLibrary({ ...current, visited });
 }
 
 export function clearLibrary(): void {

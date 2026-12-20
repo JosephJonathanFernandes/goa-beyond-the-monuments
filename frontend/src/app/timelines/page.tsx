@@ -29,14 +29,25 @@ export default function TimelinesPage() {
         index="IV"
         eyebrow="The time lens · Six strata"
         title="Historical Timelines of Goa"
-        description="Scrub across Goa's historical eras and inspect how dates are established — epigraphy, stratigraphy, chronicles, or open chronological uncertainty."
+        description="Scrub across Goa's historical eras and inspect how dates are established — epigraphy, stratigraphy, chronicles, liberation history, or open chronological uncertainty."
         meta={["06 eras", "c. 1st millennium BCE — present", "Evidence basis stated"]}
       />
       <div className="bg-ivory py-14">
         <Container className="flex flex-col gap-14">
           <CinematicTimelineClient />
 
-          <div className="relative flex flex-col gap-6 border-l-2 border-hairline pl-6 sm:pl-10">
+        <section aria-label="Liberation and struggle history" className="border border-hairline bg-forest p-6 text-shell sm:p-8">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">1946–1987 · Resistance, liberation, statehood</p>
+          <h2 className="mt-3 font-serif text-3xl font-semibold text-paper">Read the liberation story in full</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-shell/80">
+            The final era begins with the end of Portuguese rule. Open the dedicated history for satyagraha, the 15 August 1955 crossings, Operation Vijay, treaty recognition, the 1967 Opinion Poll, and the archival gaps that remain.
+          </p>
+          <Link href="/liberation" className="mt-5 inline-flex items-center gap-2 border border-gold/50 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gold transition-colors hover:bg-gold hover:text-forest-void">
+            Open Goa Liberation &amp; Struggle History →
+          </Link>
+        </section>
+
+        <div className="relative flex flex-col gap-6 border-l-2 border-hairline pl-6 sm:pl-10">
             {HISTORICAL_ERAS.map((era, index) => (
               <article
                 key={era.slug}

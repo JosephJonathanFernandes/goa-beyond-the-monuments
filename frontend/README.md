@@ -39,6 +39,7 @@ It defaults to `https://goabeyondthemonuments.org` in `src/lib/site.ts`.
 | `/` | Frontispiece: generative hero atlas, cabinet of plates, era time-lens |
 | `/monuments` | Monument dossier index |
 | `/monuments/[slug]` | Full evidence dossier for a single monument |
+| `/liberation` | Goa liberation & struggle history (1946–1987) with labelled claims |
 | `/explore` | Interactive MapLibre GL heritage map with facet filters |
 | `/timelines` | Chronological explorer |
 | `/architecture` | Materials, craft, and structural hotspots |
@@ -105,10 +106,18 @@ It defaults to `https://goabeyondthemonuments.org` in `src/lib/site.ts`.
 - **Keyboard & accessibility.** Visible `:focus-visible` rings, reduced-motion
   and print layers, and `⌘K` / `/` search throughout.
 - **Open Data API.** `/api/monuments` (filterable by `q`, `category`,
-  `taluka`, `era`), `/api/monuments/{slug}`, `/api/dataset`, and
-  `/api/monuments.csv` serve the same curated records as JSON/CSV with CORS,
+  `taluka`, `era`), `/api/monuments/{slug}`, `/api/dataset` (including a
+  `liberation` section), `/api/monuments.csv`, `/api/claims` (filterable,
+  with dossier permalinks), `/api/sources`, `/api/materials`, and
+  `/api/graph?layer=` serve the same curated records as JSON/CSV with CORS,
   cache headers, strong ETags (`304` on `If-None-Match`), and dataset-version
   headers — documented at `/api` with `DataCatalog` JSON-LD.
+- **Liberation & struggle history.** `/liberation` presents the 1946–1987
+  freedom movement — organized resistance, the 15 August 1955 border
+  crossings (casualty totals explicitly left source-dependent), Operation
+  Vijay, treaty recognition, the Opinion Poll, and statehood — as labelled,
+  source-linked claims integrated with the registry, perspectives, timelines,
+  RSS feed, and related fort/church dossiers.
 - **Evidence network.** On `/sources`, monuments are plotted by their real
   coordinates (sized by claims recorded) with toggleable layers for recorded
   relationships, shared sources, and shared eras — plus an equivalent list
@@ -163,6 +172,20 @@ It defaults to `https://goabeyondthemonuments.org` in `src/lib/site.ts`.
   (documented in the `?` shortcuts panel).
 - **Map geolocation.** The explorer map carries a native locate control
   alongside Field Mode's distance ranking.
+- **Reading progress.** Dossiers record how far you've read and the section
+  you're in (on-device only, forward-only); the Library's "Continue reading"
+  list resumes each dossier at the exact section anchor.
+- **Field checklist.** Mark dossiers as visited ("I've stood here") from the
+  dossier header or the Library checklist — personal bookkeeping with a
+  progress bar, included in the library export. Never a review or rating.
+- **Materials index.** `/materials` groups every recorded primary material
+  with the dossiers using it; dossier material chips link into it.
+- **Claim permalinks.** Every claim card carries a stable `#CLM-…` anchor and
+  a `#` permalink (e.g. `/monuments/fort-aguada#CLM-FA-001`).
+- **Expanded Open Data API.** `/api/claims` (filterable, with dossier
+  permalinks), `/api/sources` (with citing claims/monuments),
+  `/api/materials`, and `/api/graph?layer=related|sources|era` — all with
+  ETag/304 support like the existing endpoints.
 - **Deep registry links.** Dossier claim IDs open the sources registry with
   that claim inspected (`/sources?claim=CLM-…`); the registry also filters by
   monument and source relation, and mirrors its state into the URL.

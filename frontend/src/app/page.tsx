@@ -14,6 +14,8 @@ import { ContinueReading } from "@/components/home/ContinueReading";
 import { HeroAtlas } from "@/components/home/HeroAtlas";
 import { TimeLens } from "@/components/home/TimeLens";
 import { Container } from "@/components/ui/Container";
+import { CreditedPhoto } from "@/components/ui/CreditedPhoto";
+import { MONUMENT_PHOTOS } from "@/lib/photos";
 import { EditorialReveal } from "@/components/ui/EditorialMotion";
 import { EvidenceBadge } from "@/components/ui/EvidenceBadge";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -76,6 +78,39 @@ export default function HomePage() {
     <div className="flex flex-col">
       <HeroAtlas />
       <ContinueReading />
+
+      {/* Credited photography strip — the atlas, first */}
+      <section aria-label="Photographs from the dossiers" className="border-b border-hairline bg-paper py-10">
+        <Container>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow text-terracotta">The atlas, in photographs</p>
+              <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">Stone you can stand in front of</h2>
+            </div>
+            <Link href="/credits" className="font-mono text-[10px] uppercase tracking-[0.12em] text-forest hover:text-terracotta hover:underline">
+              Photo credits →
+            </Link>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-3">
+            {["basilica-of-bom-jesus", "fort-aguada", "tambdi-surla-mahadeva-temple"].map((slug) => {
+              const credit = MONUMENT_PHOTOS[slug];
+              const monument = BASELINE_MONUMENTS.find((m) => m.slug === slug);
+              if (!credit || !monument) return null;
+              return (
+                <Link key={slug} href={`/monuments/${slug}`} className="group block">
+                  <CreditedPhoto credit={credit} className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.01]" />
+                  <span className="mt-2 block font-serif text-lg font-semibold text-ink group-hover:text-terracotta group-hover:underline">
+                    {monument.name}
+                  </span>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                    {monument.plateNumber} · {monument.category} · {monument.taluka}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </Container>
+      </section>
 
       {/* Evidence marquee */}
       <div className="overflow-hidden border-b border-hairline bg-paper py-3.5">

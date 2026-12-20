@@ -12,6 +12,8 @@ const CORE_ROUTES = [
   "/timelines",
   "/explore",
   "/library",
+  "/materials",
+  "/liberation",
 ] as const;
 
 type PackState =

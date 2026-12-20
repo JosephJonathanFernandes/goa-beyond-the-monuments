@@ -213,7 +213,7 @@ export function PerspectiveExplorerClient() {
                     </Link>
                     {claim.monumentSlug ? (
                       <Link
-                        href={`/monuments/${claim.monumentSlug}#evidence`}
+                        href={`/monuments/${claim.monumentSlug}/evidence`}
                         className="font-mono text-[10px] uppercase tracking-[0.1em] text-forest hover:text-terracotta hover:underline"
                       >
                         Dossier evidence

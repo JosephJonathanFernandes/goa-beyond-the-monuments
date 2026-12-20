@@ -47,6 +47,25 @@ export function GET() {
     ].join("\n");
   });
 
+  const liberationReview = CURATED_CLAIMS.filter(
+    (claim) => claim.claimIdentifier.startsWith("LIB-") || claim.claimIdentifier.startsWith("GAP-LIB-")
+  )
+    .map((claim) => claim.lastReviewedDate)
+    .sort()
+    .at(-1);
+  const liberationItem = liberationReview
+    ? [
+        "    <item>",
+        "      <title>Goa Liberation &amp; Struggle History</title>",
+        `      <link>${escapeXml(absoluteUrl("/liberation"))}</link>`,
+        `      <guid isPermaLink="true">${escapeXml(absoluteUrl("/liberation"))}</guid>`,
+        `      <pubDate>${rfc822(liberationReview)}</pubDate>`,
+        "      <category>History</category>",
+        "      <description>An evidence-led account of Goan resistance from 1946, the 1955 satyagraha crossings, Operation Vijay in December 1961, and the legal and political path to statehood.</description>",
+        "    </item>",
+      ].join("\n")
+    : null;
+
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
@@ -57,6 +76,7 @@ export function GET() {
     `    <description>${escapeXml(SITE_DESCRIPTION)}</description>`,
     "    <language>en-IN</language>",
     ...(latest ? [`    <lastBuildDate>${rfc822(latest)}</lastBuildDate>`] : []),
+    ...(liberationItem ? [liberationItem] : []),
     ...items,
     "  </channel>",
     "</rss>",

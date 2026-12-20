@@ -280,6 +280,42 @@ export const CURATED_SOURCES: CuratedSource[] = [
     licenseOrRights: "Community Consent Required",
     colonialContextNote: "Distinguished strictly from contemporary documentary records.",
   },
+  {
+    sourceCode: "SRC-INDIA-MEA-1961",
+    title: "Integration of Goa, Daman and Diu — Official Statements and Documents",
+    authorOrInstitution: "Ministry of External Affairs, Government of India",
+    publicationDate: "1961 (records series)",
+    sourceCategory: "government_documentation",
+    urlOrArchiveRef: "MEA Historical Division records; National Archives of India",
+    archiveCollection: "MEA Historical Division",
+    licenseOrRights: "Government of India Public Record",
+    colonialContextNote:
+      "Official Indian account of the December 1961 action; read alongside Portuguese diplomatic and press records for the opposing contemporary record.",
+  },
+  {
+    sourceCode: "SRC-UNSC-1961",
+    title: "Security Council debates on the Portuguese territories in India (1961)",
+    authorOrInstitution: "United Nations Security Council",
+    publicationDate: "1961",
+    sourceCategory: "primary_source",
+    urlOrArchiveRef: "https://digitallibrary.un.org/",
+    archiveCollection: "UN Digital Library — Security Council verbatim records",
+    licenseOrRights: "Public Institutional Reference",
+    colonialContextNote:
+      "Cold War-era diplomatic record containing Indian, Portuguese, and third-party interventions; statements are attributed, not treated as neutral findings.",
+  },
+  {
+    sourceCode: "SRC-PINTO-2007",
+    title: "Goa: The Liberation Struggle and the Making of a Multi-Cultural Society",
+    authorOrInstitution: "C. R. de Souza Pinto (ed.); historiographical essay",
+    publicationDate: "Modern research synthesis",
+    sourceCategory: "academic_publication",
+    urlOrArchiveRef: "Cited as a secondary synthesis; verify edition and pagination before page-level citation",
+    archiveCollection: "Academic literature on modern Goa",
+    licenseOrRights: "Scholarly Citation",
+    colonialContextNote:
+      "Used here only as a contextualizing reference; precise chapter/page claims require direct verification.",
+  },
 ];
 
 export const RESEARCH_PILLARS = [
@@ -453,6 +489,13 @@ export const BASELINE_MONUMENTS: BaselineMonument[] = [
         precision: "exact",
         description: "Inscribed under Churches and Convents of Goa (List No. 234).",
       },
+      {
+        eraSlug: "post-1961-conservation",
+        title: "Political context after liberation",
+        yearLabel: "1961 CE",
+        precision: "exact",
+        description: "Portuguese administration ended during Operation Vijay; Old Goa's monumental precinct subsequently entered Indian ASI and UNESCO conservation frameworks. See the Liberation & Struggle history.",
+      },
     ],
     architecturalElements: [
       {
@@ -546,6 +589,13 @@ export const BASELINE_MONUMENTS: BaselineMonument[] = [
         yearLabel: "1612 CE",
         precision: "exact",
         description: "Main bastioned citadel and spring reservoir completed in 1612.",
+      },
+      {
+        eraSlug: "post-1961-conservation",
+        title: "End of Portuguese administration",
+        yearLabel: "December 1961 CE",
+        precision: "exact",
+        description: "The Mandovi-mouth fortification passed from Portuguese control during Operation Vijay, ending 450 years of Portuguese rule in Goa. See the Liberation & Struggle history.",
       },
     ],
     architecturalElements: [
@@ -836,6 +886,13 @@ export const BASELINE_MONUMENTS: BaselineMonument[] = [
         yearLabel: "1551 CE",
         precision: "exact",
         description: "Built in 1551 CE to guard the Mandovi river approach.",
+      },
+      {
+        eraSlug: "post-1961-conservation",
+        title: "End of Portuguese administration",
+        yearLabel: "December 1961 CE",
+        precision: "exact",
+        description: "The Verem-headland fortification passed from Portuguese control during Operation Vijay. See the Liberation & Struggle history.",
       },
     ],
     architecturalElements: [
@@ -1186,7 +1243,7 @@ export const HISTORICAL_ERAS: HistoricalEra[] = [
     span: "1961 – Present",
     title: "Liberation, Heritage Law & Living Communities",
     summary:
-      "Post-1961 conservation placed key monuments under ASI and state archaeology protection, culminating in the 1986 UNESCO listing of Old Goa while community-led preservation debates intensify around heritage homes and khazan lands.",
+      "Post-1961 conservation placed key monuments under ASI and state archaeology protection, culminating in the 1986 UNESCO listing of Old Goa while community-led preservation debates intensify around heritage homes and khazan lands. The political transition itself—from the 1946–1961 liberation struggle through Operation Vijay, treaty recognition, the Opinion Poll, and statehood—is treated in the atlas's dedicated Liberation & Struggle history.",
     evidenceNote: "Government conservation records, UNESCO dossiers, and contemporary urban research.",
     status: "verified",
   },
@@ -1574,6 +1631,104 @@ export const CURATED_CLAIMS: FullClaimRecord[] = [
       { sourceCode: "SRC-ASI-GOA", relation: "supports", pageReference: null },
     ],
   },
+  {
+    claimIdentifier: "LIB-001",
+    claimText:
+      "After Indian independence in 1947, Portugal continued to administer Goa, Daman and Diu and treated them as Portuguese territory, while India maintained that they formed part of India.",
+    evidenceCategory: "government_documentation",
+    verificationStatus: "verified",
+    epistemicNote:
+      "The competing sovereignty claims are documented in Indian, Portuguese, and United Nations records from the period.",
+    lastReviewedDate: "2026-12-20",
+    sourceLinks: [
+      { sourceCode: "SRC-INDIA-MEA-1961", relation: "supports", pageReference: null },
+      { sourceCode: "SRC-UNSC-1961", relation: "contextualizes", pageReference: null },
+    ],
+  },
+  {
+    claimIdentifier: "LIB-002",
+    claimText:
+      "From 1946 onward, organized civil resistance in Goa included public meetings, satyagraha, arrests, underground political work, journalism, and diaspora diplomacy.",
+    evidenceCategory: "secondary_source",
+    verificationStatus: "verified",
+    epistemicNote:
+      "The broad existence and repertoire of the movement are well documented; local episodes and individual participation require record-level verification.",
+    lastReviewedDate: "2026-12-20",
+    sourceLinks: [
+      { sourceCode: "SRC-GAZ-1979", relation: "supports", pageReference: null },
+      { sourceCode: "SRC-PINTO-2007", relation: "contextualizes", pageReference: null },
+    ],
+  },
+  {
+    claimIdentifier: "LIB-003",
+    claimText:
+      "On 15 August 1955, Goan satyagrahis attempting peaceful crossings into Portuguese-held territory were among those killed or injured by Portuguese firing; exact casualty totals differ across contemporary accounts.",
+    evidenceCategory: "primary_source",
+    verificationStatus: "verified",
+    epistemicNote:
+      "The August 1955 crossings and police/military violence are documented, but casualty totals are source-dependent and must not be stated as a single unqualified figure.",
+    lastReviewedDate: "2026-12-20",
+    sourceLinks: [
+      { sourceCode: "SRC-INDIA-MEA-1961", relation: "supports", pageReference: null },
+      { sourceCode: "SRC-UNSC-1961", relation: "contextualizes", pageReference: null },
+    ],
+  },
+  {
+    claimIdentifier: "LIB-004",
+    claimText:
+      "Indian armed forces entered Portuguese-held Goa, Daman and Diu on 17 December 1961 during Operation Vijay; Portuguese forces surrendered on 19 December, ending Portuguese administration.",
+    evidenceCategory: "government_documentation",
+    verificationStatus: "verified",
+    epistemicNote:
+      "Dates and sequence are established in Indian official records and contemporary international reporting.",
+    lastReviewedDate: "2026-12-20",
+    sourceLinks: [
+      { sourceCode: "SRC-INDIA-MEA-1961", relation: "supports", pageReference: null },
+      { sourceCode: "SRC-GAZ-1979", relation: "supports", pageReference: null },
+    ],
+  },
+  {
+    claimIdentifier: "LIB-005",
+    claimText:
+      "Portugal formally recognized Indian sovereignty over Goa, Daman and Diu by treaty in 1974, following the Carnation Revolution in Portugal.",
+    evidenceCategory: "government_documentation",
+    verificationStatus: "verified",
+    epistemicNote:
+      "The 1961 military outcome and the later formal treaty recognition are distinct historical and legal stages.",
+    lastReviewedDate: "2026-12-20",
+    sourceLinks: [
+      { sourceCode: "SRC-INDIA-MEA-1961", relation: "supports", pageReference: null },
+      { sourceCode: "SRC-UNSC-1961", relation: "contextualizes", pageReference: null },
+    ],
+  },
+  {
+    claimIdentifier: "LIB-006",
+    claimText:
+      "Goans rejected proposed merger with Maharashtra in the 1967 Opinion Poll, and Goa became a separate Indian state on 30 May 1987.",
+    evidenceCategory: "government_documentation",
+    verificationStatus: "verified",
+    epistemicNote:
+      "The Opinion Poll and statehood chronology are established constitutional milestones, distinct from the 1946–1961 liberation struggle.",
+    lastReviewedDate: "2026-12-20",
+    sourceLinks: [
+      { sourceCode: "SRC-GAZ-1979", relation: "contextualizes", pageReference: null },
+      { sourceCode: "SRC-GOA-ARCH", relation: "supports", pageReference: null },
+    ],
+  },
+  {
+    claimIdentifier: "GAP-LIB-007",
+    claimText:
+      "Village-level records of individual resistance, suffering, property loss, and memory from the 1946–1961 struggle remain unevenly documented in the sources presently digitized here.",
+    evidenceCategory: "oral_history",
+    verificationStatus: "evidence_gap",
+    epistemicNote:
+      "This is an explicit archival gap, not a claim that undocumented experiences did not occur. Community testimony requires consent-based field documentation.",
+    lastReviewedDate: "2026-12-20",
+    sourceLinks: [
+      { sourceCode: "SRC-ORAL-VILLAGE", relation: "contextualizes", pageReference: null },
+      { sourceCode: "SRC-GOA-ARCH", relation: "contextualizes", pageReference: null },
+    ],
+  },
 ];
 
 export const CURATED_PERSPECTIVES: PerspectiveDossier[] = [
@@ -1635,6 +1790,25 @@ export const CURATED_PERSPECTIVES: PerspectiveDossier[] = [
       { interpretationLabel: "Scholarly Stylistic Attribution", claimIdentifier: "CLM-UG-001" },
       { interpretationLabel: "Village Oral Nomenclature", claimIdentifier: "CLM-UG-002" },
       { interpretationLabel: "Absence of Direct Radiometric Dates", claimIdentifier: "GAP-UG-003" },
+    ],
+  },
+  {
+    slug: "goa-liberation-struggle",
+    title: "Liberation Struggle and the End of Portuguese Rule",
+    subjectSummary:
+      "Examines Goan resistance from the 1940s, the August 1955 border crossings, Operation Vijay in December 1961, treaty recognition, the Opinion Poll, and statehood as connected but legally distinct stages.",
+    establishedFacts:
+      "Portugal retained Goa, Daman and Diu after Indian independence in 1947. Organized resistance included satyagraha, underground politics, journalism, and diaspora advocacy. Indian forces entered Portuguese-held territory on 17 December 1961, Portuguese forces surrendered on 19 December, Portugal formally recognized Indian sovereignty by treaty in 1974, Goans rejected merger with Maharashtra in the 1967 Opinion Poll, and Goa became a state on 30 May 1987.",
+    openQuestions:
+      "How can village-level participation, suffering, property loss, and family memory be documented responsibly without converting oral testimony into unverified casualty or participation totals?",
+    claimLinks: [
+      { interpretationLabel: "Competing Sovereignty Claims", claimIdentifier: "LIB-001" },
+      { interpretationLabel: "Organized Resistance Repertoire", claimIdentifier: "LIB-002" },
+      { interpretationLabel: "August 1955 Border Crossings", claimIdentifier: "LIB-003" },
+      { interpretationLabel: "Operation Vijay Sequence", claimIdentifier: "LIB-004" },
+      { interpretationLabel: "Treaty Recognition", claimIdentifier: "LIB-005" },
+      { interpretationLabel: "Opinion Poll and Statehood", claimIdentifier: "LIB-006" },
+      { interpretationLabel: "Uneven Community Records", claimIdentifier: "GAP-LIB-007" },
     ],
   },
 ];

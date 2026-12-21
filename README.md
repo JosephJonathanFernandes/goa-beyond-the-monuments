@@ -15,6 +15,9 @@ An evidence-based digital heritage platform, museum-grade archive, interactive g
 ## Architecture Overview
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the complete system specification, database schema, user journeys, design system, and API surface.
 
+## AI Agent Configuration
+Shared instructions live in [`AGENTS.md`](AGENTS.md), reusable workflows in [`.agents/skills/`](.agents/skills/), Antigravity scoped rules/agents in [`.agents/rules/`](.agents/rules/) and [`.agents/agents/`](.agents/agents/), and OpenCode agents/commands in [`.opencode/`](.opencode/). Start with the root `AGENTS.md` rather than duplicating its commands or invariants.
+
 ## Running Locally
 
 ### 1. Backend (FastAPI + RAG)
